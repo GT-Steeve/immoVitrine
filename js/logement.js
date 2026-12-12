@@ -1,0 +1,168 @@
+/* Page d'un logement : pages/logement.html?l=<slug> */
+
+const ICONES_ACCES = { train: "🚆", metro: "🚇", bus: "🚌", voiture: "🚗", avion: "✈️", pied: "🚶", parking: "🅿️" };
+
+const main = document.getElementById("logement");
+const slug = new URLSearchParams(location.search).get("l");
+const l = LOGEMENTS.find((x) => x.slug === slug);
+
+if (!l) {
+  document.title = `Logement introuvable — ${SITE.nom}`;
+  main.innerHTML = `
+    <section class="container detail-head" style="padding-bottom:6rem">
+      <a href="${ROOT}index.html#logements" class="back">← Tous les logements</a>
+      <h1>Logement introuvable</h1>
+      <p class="muted">Ce logement n'existe pas ou n'est plus proposé.</p>
+    </section>`;
+} else {
+  document.title = `${l.nom} — ${l.ville} — ${SITE.nom}`;
+  document.querySelector('meta[name="description"]')?.remove();
+  const meta = document.createElement("meta");
+  meta.name = "description";
+  meta.content = l.accroche;
+  document.head.append(meta);
+
+  // Plan approximatif (OpenStreetMap, sans clé d'API) : on ne montre jamais l'adresse exacte
+  const { lat, lng } = l.position;
+  const bbox = [lng - 0.014, lat - 0.008, lng + 0.014, lat + 0.008].join(",");
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
+  const mapLien = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`;
+  const sujet = encodeURIComponent(`Demande — ${l.nom}`);
+
+  main.innerHTML = `
+    <section class="container detail-head">
+      <a href="${ROOT}index.html#logements" class="back">← Tous les logements</a>
+      <p class="eyebrow">${esc(l.type)} · ${esc(l.ville)}, ${esc(l.quartier)}</p>
+      <h1>${esc(l.nom)}</h1>
+      <p class="muted">${esc(l.accroche)}</p>
+    </section>
+
+    <section class="container gallery">
+      ${l.photos
+        .map((p, i) => `<img src="${esc(asset(p))}" alt="${esc(l.nom)} — photo ${i + 1}"${i === 0 ? ' class="gallery-main"' : ""}>`)
+        .join("")}
+    </section>
+
+    <section class="container detail-body">
+      <div>
+        <ul class="facts">
+          <li><strong>${l.capacite}</strong> voyageurs</li>
+          <li><strong>${l.chambres}</strong> chambres</li>
+          <li><strong>${l.sallesDeBain}</strong> salles de bain</li>
+          <li><strong>${l.surface}</strong> m²</li>
+        </ul>
+        <p>${esc(l.description)}</p>
+        <h3>Équipements</h3>
+        <ul class="equipements">${l.equipements.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
+      </div>
+      <aside class="booking-card">
+        <p>à partir de <strong>${l.prixIndicatif} €</strong> / nuit</p>
+        <p class="muted small">Pour connaître les disponibilités et réserver, contactez-nous :</p>
+        <a class="btn btn-block" href="mailto:${esc(SITE.email)}?subject=${sujet}">Demander les disponibilités</a>
+        <a class="btn btn-outline btn-block" href="${telHref()}">${esc(SITE.telephone)}</a>
+      </aside>
+    </section>
+
+    ${
+      l.travaux.length
+        ? `<section id="travaux" class="section section-alt">
+            <div class="container">
+              <header class="section-head">
+                <p class="eyebrow">Avant / Après</p>
+                <h2>Les travaux réalisés</h2>
+              </header>
+              ${
+                l.travaux.length > 1
+                  ? `<div class="tabs" role="tablist">${l.travaux
+                      .map((t, i) => `<button type="button" role="tab" data-i="${i}">${esc(t.titre)}</button>`)
+                      .join("")}</div>`
+                  : ""
+              }
+              <div id="travaux-ba"></div>
+              <p class="travaux-desc" id="travaux-desc"></p>
+            </div>
+          </section>`
+        : ""
+    }
+
+    ${
+      l.visite3d
+        ? `<section class="section">
+            <div class="container">
+              <header class="section-head">
+                <p class="eyebrow">Immersion</p>
+                <h2>Visite 3D</h2>
+                <p class="muted">Déplacez-vous librement dans le logement, pièce par pièce.</p>
+              </header>
+              <div class="v3d">
+                <button type="button" class="v3d-poster">
+                  <img src="${esc(asset(l.photos[1] || l.photos[0]))}" alt="">
+                  <span class="v3d-play"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                  <span class="v3d-text">Lancer la visite 3D</span>
+                </button>
+              </div>
+            </div>
+          </section>`
+        : ""
+    }
+
+    <section class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Localisation</p>
+          <h2>Plan & accès</h2>
+        </header>
+        <div class="map-grid">
+          <div class="map-frame">
+            <iframe src="${mapSrc}" title="Plan du quartier — ${esc(l.nom)}" loading="lazy"></iframe>
+            <span class="map-zone" aria-hidden="true"></span>
+            <a class="map-open" href="${mapLien}" target="_blank" rel="noopener noreferrer">Agrandir la carte ↗</a>
+          </div>
+          <div>
+            <p class="map-note">📍 ${esc(l.quartier)}, ${esc(l.ville)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>
+            <ul class="acces-list">
+              ${l.acces
+                .map(
+                  (a) => `<li>
+                    <span class="acces-icon" aria-hidden="true">${ICONES_ACCES[a.type] || "📍"}</span>
+                    <div><strong>${esc(a.titre)}</strong><span>${esc(a.detail)}</span></div>
+                  </li>`
+                )
+                .join("")}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  // --- Travaux : un onglet par pièce, le scan est rejoué à chaque changement
+  if (l.travaux.length) {
+    const box = document.getElementById("travaux-ba");
+    const desc = document.getElementById("travaux-desc");
+    const tabs = [...main.querySelectorAll(".tabs button")];
+    const show = (i) => {
+      const t = l.travaux[i];
+      box.replaceChildren(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}` }));
+      desc.innerHTML = `<strong>${esc(t.titre)} :</strong> ${esc(t.description)}`;
+      tabs.forEach((b, j) => {
+        b.classList.toggle("is-active", i === j);
+        b.setAttribute("aria-selected", i === j);
+      });
+    };
+    tabs.forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.i))));
+    show(0);
+  }
+
+  // --- Visite 3D : chargée seulement au clic, pour garder la page rapide
+  main.querySelector(".v3d-poster")?.addEventListener("click", (e) => {
+    const iframe = document.createElement("iframe");
+    iframe.src = l.visite3d;
+    iframe.title = `Visite 3D — ${l.nom}`;
+    iframe.allow = "fullscreen; xr-spatial-tracking; vr";
+    iframe.allowFullscreen = true;
+    e.currentTarget.replaceWith(iframe);
+  });
+
+  // Le lien "Voir tous les travaux" de l'accueil pointe sur #travaux : la section n'existe qu'après le rendu
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maison Clé — Conciergerie & gestion locative haut de gamme</title>
+  <meta name="description" content="Nous gérons votre logement de A à Z : accueil des voyageurs, ménage, linge, entretien, travaux de valorisation et optimisation des revenus.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="header"></header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-bg" alt="">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <p class="eyebrow" data-site="ville"></p>
+        <h1>Des logements d'exception, gérés avec soin.</h1>
+        <p class="hero-lead" data-site="description"></p>
+        <div class="hero-actions">
+          <a href="#logements" class="btn">Voir nos logements</a>
+          <a href="#proprietaires" class="btn btn-ghost">Je suis propriétaire</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="logements" class="section">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Nos adresses</p>
+          <h2>Les logements que nous gérons</h2>
+          <p class="muted">Chaque bien est sélectionné, rénové si besoin, et entretenu par nos équipes.</p>
+        </header>
+        <div class="carousel" id="carousel">
+          <div class="carousel-track"></div>
+          <div class="carousel-controls">
+            <button type="button" class="prev" aria-label="Logement précédent">←</button>
+            <div class="carousel-dots"></div>
+            <button type="button" class="next" aria-label="Logement suivant">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="transformations" class="section section-alt">
+      <div class="container split">
+        <div>
+          <p class="eyebrow">Avant / Après</p>
+          <h2>Nous transformons les logements</h2>
+          <p class="muted">
+            Nos travaux de valorisation font la différence : plus de réservations, de meilleurs avis et des
+            revenus en hausse. Faites glisser la ligne pour comparer.
+          </p>
+          <p class="travaux-desc" id="vedette-desc"></p>
+          <a id="vedette-lien" class="btn btn-outline">Voir tous les travaux</a>
+        </div>
+        <div id="vedette-ba"></div>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Services</p>
+          <h2>Une gestion complète, sans contrainte</h2>
+        </header>
+        <div class="services" id="services-list"></div>
+      </div>
+    </section>
+
+    <section id="proprietaires" class="section section-dark">
+      <div class="container split">
+        <div>
+          <p class="eyebrow">Propriétaires</p>
+          <h2>Confiez-nous votre bien</h2>
+          <p>
+            Nous prenons tout en charge, de la mise en valeur à l'accueil des voyageurs. En option, votre
+            logement peut disposer de <strong>son propre site de réservation</strong>, géré par nos soins.
+          </p>
+          <ul class="checks">
+            <li>Estimation gratuite de vos revenus</li>
+            <li>Aucun engagement de durée</li>
+            <li>Reporting mensuel transparent</li>
+          </ul>
+          <a href="#contact" class="btn">Demander une estimation</a>
+        </div>
+        <div class="stats">
+          <div><strong>+35 %</strong><span>de revenus en moyenne après travaux</span></div>
+          <div><strong>4,9 / 5</strong><span>note moyenne des voyageurs</span></div>
+          <div><strong>7j/7</strong><span>assistance voyageurs et propriétaires</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container contact">
+        <p class="eyebrow">Contact</p>
+        <h2>Parlons de votre projet</h2>
+        <p class="muted">Une question sur un logement ou sur notre offre de gestion ? Nous répondons sous 24 h.</p>
+        <div class="hero-actions">
+          <a class="btn" data-site-href="email">✉️ <span data-site="email"></span></a>
+          <a class="btn btn-outline" data-site-href="tel">📞 <span data-site="telephone"></span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/accueil.js"></script>
+</body>
+</html>
