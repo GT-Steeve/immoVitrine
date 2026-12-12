@@ -7,6 +7,9 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+/** Accorde un mot avec un nombre : pluriel(1, "chambre") → "chambre", pluriel(2, "chambre") → "chambres". */
+const pluriel = (n, un, plusieurs = un + "s") => (n > 1 ? plusieurs : un);
+
 const telHref = () => "tel:" + SITE.telephone.replace(/\s/g, "");
 
 /** Préfixe vers la racine du site : "../" depuis les pages du dossier pages/, "" depuis l'accueil. */

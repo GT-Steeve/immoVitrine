@@ -5,7 +5,7 @@ const SERVICES = [
   { icon: "🧺", titre: "Ménage & linge hôtelier", texte: "Un logement impeccable entre chaque séjour." },
   { icon: "🛠️", titre: "Travaux de valorisation", texte: "Rénovation et décoration pour augmenter vos revenus." },
   { icon: "📈", titre: "Tarification optimisée", texte: "Prix ajustés selon la saison et la demande." },
-  { icon: "📸", titre: "Photos & visite 3D", texte: "Une mise en valeur professionnelle de votre bien." },
+  { icon: "📸", titre: "Photos & plan 3D", texte: "Une mise en valeur professionnelle de votre bien." },
   { icon: "💬", titre: "Relation voyageurs", texte: "Réponses rapides, avis soignés, assistance pendant le séjour." },
 ];
 
@@ -54,7 +54,7 @@ document.getElementById("services-list").innerHTML = SERVICES.map(
           <h3>${esc(l.nom)}</h3>
           <p class="card-pitch">${esc(l.accroche)}</p>
           <ul class="card-facts">
-            <li>${l.capacite} voyageurs</li>
+            <li>${l.capacite} ${pluriel(l.capacite, "voyageur")}</li>
             <li>${l.chambres} ch.</li>
             <li>${l.surface} m²</li>
           </ul>
@@ -67,46 +67,66 @@ document.getElementById("services-list").innerHTML = SERVICES.map(
     </article>`
   ).join("");
 
-  dots.innerHTML = LOGEMENTS.map(
-    (l, i) => `<button type="button" data-i="${i}" aria-label="Aller à ${esc(l.nom)}"></button>`
-  ).join("");
+  // Pagination par page visible : 3 cartes par page sur ordinateur, 2 sur tablette, 1 sur mobile.
+  // La dernière page est calée sur la fin de la liste (ex. 5 logements par 3 : pages 1–3 puis 3–5).
+  const compteur = root.querySelector(".carousel-count");
+  let parPage = 1, pages = 1;
 
-  const goTo = (i) => {
-    const card = track.children[((i % n) + n) % n];
-    if (card) track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: "smooth" });
+  const mesure = () => {
+    const carte = track.children[0];
+    const pas = track.children[1] ? track.children[1].offsetLeft - carte.offsetLeft : carte.offsetWidth;
+    parPage = Math.max(1, Math.round((track.clientWidth + (pas - carte.offsetWidth)) / pas));
+    pages = Math.ceil(n / parPage);
+    dots.innerHTML = Array.from(
+      { length: pages },
+      (_, p) => `<button type="button" data-p="${p}" aria-label="Page ${p + 1} sur ${pages}"></button>`
+    ).join("");
+    root.querySelector(".carousel-controls").hidden = pages < 2;
+    majIndicateur();
   };
 
-  const updateDots = () => {
-    [...dots.children].forEach((b, i) => {
-      b.classList.toggle("is-active", i === active);
-      b.setAttribute("aria-current", i === active);
+  // Première carte de la page p (la dernière page montre les dernières cartes)
+  const debutPage = (p) => Math.min(p * parPage, n - parPage);
+
+  const allerPage = (p) => {
+    const carte = track.children[debutPage(((p % pages) + pages) % pages)];
+    track.scrollTo({ left: carte.offsetLeft - track.children[0].offsetLeft, behavior: reduceMotion() ? "auto" : "smooth" });
+  };
+
+  const majIndicateur = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    const pas = track.children[1] ? track.children[1].offsetLeft - track.children[0].offsetLeft : 1;
+    const premiere = track.scrollLeft >= max - 4 ? n - parPage : Math.round(track.scrollLeft / pas);
+    active = track.scrollLeft >= max - 4 ? pages - 1 : Math.min(pages - 1, Math.round(premiere / parPage));
+    [...dots.children].forEach((b, p) => {
+      b.classList.toggle("is-active", p === active);
+      b.setAttribute("aria-current", p === active ? "true" : "false");
     });
+    const de = Math.max(1, premiere + 1), a = Math.min(n, premiere + parPage);
+    compteur.textContent = parPage === 1 ? `${de} sur ${n}` : `${de}–${a} sur ${n}`;
   };
 
-  // Met à jour le point actif selon le défilement
+  let rafScroll = null;
   track.addEventListener(
     "scroll",
     () => {
-      let min = Infinity;
-      [...track.children].forEach((c, i) => {
-        const d = Math.abs(c.offsetLeft - track.offsetLeft - track.scrollLeft);
-        if (d < min) (min = d), (active = i);
-      });
-      updateDots();
+      cancelAnimationFrame(rafScroll);
+      rafScroll = requestAnimationFrame(majIndicateur);
     },
     { passive: true }
   );
+  window.addEventListener("resize", mesure);
 
-  root.querySelector(".prev").addEventListener("click", () => goTo(active - 1));
-  root.querySelector(".next").addEventListener("click", () => goTo(active + 1));
-  dots.addEventListener("click", (e) => e.target.dataset.i && goTo(Number(e.target.dataset.i)));
+  root.querySelector(".prev").addEventListener("click", () => allerPage(active - 1));
+  root.querySelector(".next").addEventListener("click", () => allerPage(active + 1));
+  dots.addEventListener("click", (e) => e.target.dataset.p && allerPage(Number(e.target.dataset.p)));
 
-  // Défilement automatique, en pause au survol ou au focus
+  // Défilement automatique de page en page (retour au début après la dernière), en pause au survol ou au focus
   root.addEventListener("mouseenter", () => (paused = true));
   root.addEventListener("mouseleave", () => (paused = false));
   root.addEventListener("focusin", () => (paused = true));
   root.addEventListener("focusout", () => (paused = false));
-  if (!reduceMotion()) setInterval(() => !paused && goTo(active + 1), 6000);
+  if (!reduceMotion()) setInterval(() => !paused && pages > 1 && allerPage(active + 1), 6000);
 
-  updateDots();
+  mesure();
 })();

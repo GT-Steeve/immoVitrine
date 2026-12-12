@@ -1,6 +1,10 @@
 /* Page d'un logement : pages/logement.html?l=<slug> */
 
 const ICONES_ACCES = { train: "🚆", metro: "🚇", bus: "🚌", voiture: "🚗", avion: "✈️", pied: "🚶", parking: "🅿️" };
+const ICONES_ALENTOURS = {
+  restaurant: "🍽️", cafe: "☕", marche: "🧺", commerces: "🛍️", supermarche: "🛒", boulangerie: "🥖",
+  parc: "🌳", culture: "🏛️", sport: "🏃", sante: "💊", plage: "🏖️",
+};
 
 const main = document.getElementById("logement");
 const slug = new URLSearchParams(location.search).get("l");
@@ -46,9 +50,9 @@ if (!l) {
     <section class="container detail-body">
       <div>
         <ul class="facts">
-          <li><strong>${l.capacite}</strong> voyageurs</li>
-          <li><strong>${l.chambres}</strong> chambres</li>
-          <li><strong>${l.sallesDeBain}</strong> salles de bain</li>
+          <li><strong>${l.capacite}</strong> ${pluriel(l.capacite, "voyageur")}</li>
+          <li><strong>${l.chambres}</strong> ${pluriel(l.chambres, "chambre")}</li>
+          <li><strong>${l.sallesDeBain}</strong> ${pluriel(l.sallesDeBain, "salle de bain", "salles de bain")}</li>
           <li><strong>${l.surface}</strong> m²</li>
         </ul>
         <p>${esc(l.description)}</p>
@@ -86,21 +90,15 @@ if (!l) {
     }
 
     ${
-      l.visite3d
-        ? `<section class="section">
+      l.plan
+        ? `<section id="plan" class="section">
             <div class="container">
               <header class="section-head">
-                <p class="eyebrow">Immersion</p>
-                <h2>Visite 3D</h2>
-                <p class="muted">Déplacez-vous librement dans le logement, pièce par pièce.</p>
+                <p class="eyebrow">Plan en 3D</p>
+                <h2>Le logement, pièce par pièce</h2>
+                <p class="muted">Le plan vu de dessus se redessine en 3D. Faites-le tourner pour découvrir chaque pièce.</p>
               </header>
-              <div class="v3d">
-                <button type="button" class="v3d-poster">
-                  <img src="${esc(asset(l.photos[1] || l.photos[0]))}" alt="">
-                  <span class="v3d-play"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-                  <span class="v3d-text">Lancer la visite 3D</span>
-                </button>
-              </div>
+              <div id="plan-3d"></div>
             </div>
           </section>`
         : ""
@@ -110,7 +108,7 @@ if (!l) {
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">Localisation</p>
-          <h2>Plan & accès</h2>
+          <h2>Accès & alentours</h2>
         </header>
         <div class="map-grid">
           <div class="map-frame">
@@ -120,6 +118,7 @@ if (!l) {
           </div>
           <div>
             <p class="map-note">📍 ${esc(l.quartier)}, ${esc(l.ville)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>
+            <h3 class="acces-titre">Se rendre au logement</h3>
             <ul class="acces-list">
               ${l.acces
                 .map(
@@ -132,6 +131,19 @@ if (!l) {
             </ul>
           </div>
         </div>
+        ${
+          l.alentours?.length
+            ? `<h3 class="acces-titre alentours-titre">À proximité</h3>
+              <ul class="alentours">${l.alentours
+                .map(
+                  (a) => `<li>
+                    <span class="acces-icon" aria-hidden="true">${ICONES_ALENTOURS[a.type] || "📍"}</span>
+                    <div><strong>${esc(a.titre)}</strong><span>${esc(a.detail)}</span></div>
+                  </li>`
+                )
+                .join("")}</ul>`
+            : ""
+        }
       </div>
     </section>`;
 
@@ -153,15 +165,8 @@ if (!l) {
     show(0);
   }
 
-  // --- Visite 3D : chargée seulement au clic, pour garder la page rapide
-  main.querySelector(".v3d-poster")?.addEventListener("click", (e) => {
-    const iframe = document.createElement("iframe");
-    iframe.src = l.visite3d;
-    iframe.title = `Visite 3D — ${l.nom}`;
-    iframe.allow = "fullscreen; xr-spatial-tracking; vr";
-    iframe.allowFullscreen = true;
-    e.currentTarget.replaceWith(iframe);
-  });
+  // --- Plan : vue de dessus 2D redessinée en 3D
+  if (l.plan) document.getElementById("plan-3d").append(createPlan3D(l.plan, l.nom));
 
   // Le lien "Voir tous les travaux" de l'accueil pointe sur #travaux : la section n'existe qu'après le rendu
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

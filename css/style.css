@@ -94,7 +94,10 @@ p { margin: 0 0 1em; }
 .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 0.5rem; }
 .carousel-controls > button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 1.1rem; cursor: pointer; transition: border-color 0.2s; }
 .carousel-controls > button:hover { border-color: var(--brand); }
+.carousel-controls[hidden] { display: none; }
+.carousel-pager { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; min-width: 7rem; }
 .carousel-dots { display: flex; gap: 0.5rem; }
+.carousel-count { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .carousel-dots button { width: 9px; height: 9px; padding: 0; border-radius: 99px; border: 0; background: var(--line); cursor: pointer; transition: width 0.3s, background 0.3s; }
 .carousel-dots button.is-active { width: 28px; background: var(--brand); }
 
@@ -153,10 +156,11 @@ p { margin: 0 0 1em; }
 /* ===== Fiche logement ===== */
 .detail-head { padding: 2.5rem 0 1.5rem; }
 .back { text-decoration: none; color: var(--muted); font-size: 0.92rem; display: inline-block; margin-bottom: 1.5rem; }
-.gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.8rem; height: min(560px, 60vw); }
-.gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; background: var(--bg-alt); }
+/* minmax(0, 1fr) : les photos en portrait ne peuvent pas agrandir les rangées et déborder sur la suite */
+.gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0.8rem; height: min(560px, 60vw); }
+.gallery img { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 12px; background: var(--bg-alt); }
 .gallery-main { grid-row: span 2; }
-@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; } .gallery-main { grid-row: auto; } }
+@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; } .gallery-main { grid-row: auto; } .gallery img { height: auto; aspect-ratio: 4 / 3; } }
 .detail-body { display: grid; grid-template-columns: 1fr 360px; gap: 3rem; padding: 3rem 0 5rem; align-items: start; }
 @media (max-width: 900px) { .detail-body { grid-template-columns: 1fr; } }
 .facts { display: flex; flex-wrap: wrap; gap: 0.8rem; list-style: none; padding: 0; margin: 0 0 1.5rem; }
@@ -166,14 +170,37 @@ p { margin: 0 0 1em; }
 .booking-card { position: sticky; top: 90px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.8rem; box-shadow: var(--shadow); }
 .booking-card strong { font-size: 1.6rem; font-family: var(--font-serif), serif; }
 
-/* Visite 3D */
-.v3d { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #111; }
-.v3d iframe { width: 100%; height: 100%; border: 0; }
-.v3d-poster { position: relative; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; color: #fff; display: grid; place-items: center; background: #111; }
-.v3d-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: opacity 0.3s, transform 0.6s; }
-.v3d-poster:hover img { opacity: 0.45; transform: scale(1.03); }
-.v3d-play { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--accent); color: var(--brand); display: grid; place-items: center; box-shadow: 0 0 0 12px rgba(201, 162, 94, 0.3); animation: pulse 2s infinite; }
-.v3d-text { position: absolute; bottom: 12%; font-weight: 600; font-size: 1.1rem; letter-spacing: 0.04em; }
+/* Plan 2D / 3D */
+.plan3d-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 1rem; }
+.plan3d-modes { display: inline-flex; padding: 4px; border-radius: 99px; background: var(--bg-alt); border: 1px solid var(--line); }
+.plan3d-modes button { border: 0; background: none; padding: 0.45rem 1.1rem; border-radius: 99px; font: inherit; font-weight: 600; font-size: 0.92rem; color: var(--muted); cursor: pointer; }
+.plan3d-modes button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.plan3d-stage { aspect-ratio: 16 / 10; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); cursor: grab; touch-action: none; user-select: none; }
+.plan3d-stage:active { cursor: grabbing; }
+.plan3d-vue { position: relative; }
+/* Plein écran (API du navigateur ou simulé quand elle n'existe pas, ex. iPhone) */
+.plan3d-vue:fullscreen, .plan3d-vue.is-plein-ecran { display: flex; flex-direction: column; background: var(--bg); padding: 1rem; }
+.plan3d-vue.is-plein-ecran { position: fixed; inset: 0; z-index: 1000; }
+.plan3d-vue:fullscreen .plan3d-stage, .plan3d-vue.is-plein-ecran .plan3d-stage { flex: 1; min-height: 0; aspect-ratio: auto; }
+.plan3d-vue:fullscreen .plan3d-nav, .plan3d-vue.is-plein-ecran .plan3d-nav { right: 1.8rem; bottom: 1.8rem; }
+.plan3d-page-figee, .plan3d-page-figee body { overflow: hidden; }
+.plan3d-nav { position: absolute; right: 0.8rem; bottom: 0.8rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.plan3d-nav-groupe { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px -6px rgba(30, 61, 52, 0.35); overflow: hidden; }
+.plan3d-nav button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: #fff; color: var(--brand); cursor: pointer; transition: background 0.2s, color 0.2s; }
+.plan3d-nav-groupe button + button { border-left: 1px solid var(--line); }
+.plan3d-nav > button { border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px -6px rgba(30, 61, 52, 0.35); }
+.plan3d-nav button:hover:not(:disabled) { background: var(--brand); color: #fff; }
+.plan3d-nav button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.plan3d-nav button:disabled { color: var(--line); cursor: default; }
+.plan3d-stage:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.plan3d-stage svg { display: block; width: 100%; height: 100%; }
+.plan3d-nom { font-family: var(--font-sans), system-ui, sans-serif; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 0.08px; stroke-linejoin: round; pointer-events: none; }
+.plan3d-m2 { font-weight: 400; fill: var(--muted); font-size: 0.8em; }
+@media (max-width: 640px) {
+  .plan3d-stage { aspect-ratio: 4 / 3; }
+  .plan3d-nav { position: static; justify-content: center; margin-top: 0.8rem; }
+  .plan3d-vue:fullscreen .plan3d-nav, .plan3d-vue.is-plein-ecran .plan3d-nav { position: static; }
+}
 @keyframes pulse { 50% { box-shadow: 0 0 0 22px rgba(201, 162, 94, 0); } }
 
 /* Carte & accès */
@@ -189,6 +216,12 @@ p { margin: 0 0 1em; }
 .acces-icon { font-size: 1.5rem; width: 2.4rem; text-align: center; }
 .acces-list strong { display: block; }
 .acces-list span { color: var(--muted); font-size: 0.92rem; }
+.acces-titre { font-size: 1.1rem; margin: 1.4rem 0 0.8rem; }
+.alentours-titre { margin-top: 2.5rem; }
+.alentours { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
+.alentours li { display: flex; gap: 1rem; align-items: center; background: #fff; border-radius: 12px; padding: 0.9rem 1.1rem; border: 1px solid var(--line); }
+.alentours strong { display: block; line-height: 1.3; }
+.alentours span { color: var(--muted); font-size: 0.92rem; }
 
 /* ===== Page À propos ===== */
 .about-head { padding-bottom: 0; }

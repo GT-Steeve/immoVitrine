@@ -11,22 +11,34 @@ const SITE = {
   telephone: "+33 6 00 00 00 00",
   email: "contact@maison-cle.fr",
   ville: "Île-de-France",
-  version: "v0.00.2", // affichée dans le pied de page
+  version: "v0.00.3", // affichée dans le pied de page
 };
 
 const u = (id, w = 1600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
-// Visite 3D de démonstration (à remplacer par celle de chaque logement)
-const DEMO_3D = "https://my.matterport.com/show/?m=SxQL3iGyoDo&play=1&qs=1";
+// Raccourcis pour décrire les plans (mesures en mètres, origine en haut à gauche du plan)
+const piece = (nom, type, x, y, l, p, murs = true) => ({ nom, type, x, y, l, p, murs });
+const porte = (sens, x, y, l = 0.9, vers = 1) => ({ type: "porte", sens, x, y, l, vers });
+const passage = (sens, x, y, l) => ({ type: "passage", sens, x, y, l });
+const fenetre = (sens, x, y, l) => ({ type: "fenetre", sens, x, y, l });
 
 /*
  * Un logement :
  * - slug : identifiant dans l'adresse (pages/logement.html?l=<slug>)
- * - travaux : avant / après. "filtreDemo: true" simule un "avant" défraîchi avec un filtre :
- *   à retirer quand vous avez de vraies photos (même cadrage pour avant et après).
- * - visite3d : URL d'intégration Matterport, Kuula, etc. (facultatif)
+ * - travaux : avant / après. Idéalement deux photos de la même pièce, avec le même cadrage.
+ *   Sans vraie photo "avant", mettre la photo "après" dans les deux et ajouter "filtreDemo: true" :
+ *   un filtre simule alors un "avant" défraîchi.
+ * - plan : plan vu de dessus, redessiné en 3D sur la fiche du logement (facultatif)
+ *     pieces : piece(nom, type, x, y, largeur, profondeur). Types : sejour, chambre, cuisine, sdb, wc,
+ *              entree, circulation, bureau, terrasse (sans murs : passer false en dernier argument).
+ *     ouvertures, posées sur un mur horizontal ("h" : de x à x + longueur, à la hauteur y)
+ *              ou vertical ("v" : de y à y + longueur, à l'abscisse x) :
+ *              porte(sens, x, y, longueur, vers), passage(...) = ouverture sans porte, fenetre(...).
+ *              "vers" = côté où la porte s'ouvre : 1 (vers +y ou +x) ou -1.
  * - position : coordonnées APPROXIMATIVES, l'adresse exacte n'est jamais affichée.
  * - acces.type : train, metro, bus, voiture, avion, pied ou parking
+ * - alentours : points d'intérêt proches. type : restaurant, cafe, marche, commerces, supermarche,
+ *   boulangerie, parc, culture, sport, sante ou plage
  */
 const LOGEMENTS = [
   {
@@ -52,20 +64,43 @@ const LOGEMENTS = [
     travaux: [
       {
         titre: "Séjour",
-        description: "Dépose des cloisons, parquet chêne massif, éclairage indirect et mobilier sur mesure.",
-        avant: u("photo-1502672260266-1c1ef2d93688"),
-        apres: u("photo-1502672260266-1c1ef2d93688"),
-        filtreDemo: true,
+        description: "Pièce livrée vide : aménagement complet avec canapé, fauteuils, tapis, rangements et décoration chaleureuse.",
+        avant: u("photo-1630699144919-681cf308ae82"),
+        apres: u("photo-1630699144035-c0f6311ec482"),
       },
       {
         titre: "Cuisine",
         description: "Cuisine ouverte avec îlot central, plan de travail en quartz et électroménager neuf.",
-        avant: u("photo-1484154218962-a197022b5858"),
+        avant: u("photo-1692133219782-070d4ac2aefb"),
         apres: u("photo-1484154218962-a197022b5858"),
-        filtreDemo: true,
       },
     ],
-    visite3d: DEMO_3D,
+    plan: {
+      hauteur: 2.8,
+      pieces: [
+        piece("Séjour", "sejour", 0, 0, 6, 4.2),
+        piece("Cuisine", "cuisine", 6, 0, 4, 4.2),
+        piece("Chambre 1", "chambre", 0, 4.2, 3.4, 2.6),
+        piece("Entrée", "entree", 3.4, 4.2, 1.6, 2.6),
+        piece("Salle de bain", "sdb", 5, 4.2, 1.8, 2.6),
+        piece("Chambre 2", "chambre", 6.8, 4.2, 3.2, 2.6),
+      ],
+      ouvertures: [
+        porte("h", 3.75, 6.8, 0.9, -1),
+        passage("h", 3.5, 4.2, 1.3),
+        passage("v", 6, 0.6, 3),
+        porte("v", 3.4, 4.6, 0.8, -1),
+        porte("v", 5, 4.6, 0.7, 1),
+        porte("h", 7.1, 4.2, 0.8, 1),
+        fenetre("h", 1, 0, 1.6),
+        fenetre("h", 3.6, 0, 1.6),
+        fenetre("h", 7, 0, 2),
+        fenetre("v", 0, 1, 2),
+        fenetre("v", 10, 0.8, 1.8),
+        fenetre("h", 1, 6.8, 1.4),
+        fenetre("h", 8, 6.8, 1.4),
+      ],
+    },
     position: { lat: 45.8992, lng: 6.1294 },
     acces: [
       { type: "train", titre: "Gare d'Annecy", detail: "8 min à pied" },
@@ -73,88 +108,275 @@ const LOGEMENTS = [
       { type: "parking", titre: "Parking Sainte-Claire", detail: "Parking public à 200 m" },
       { type: "bus", titre: "Arrêt Hôtel de Ville", detail: "Lignes 1, 2, 6 — 3 min à pied" },
     ],
+    alentours: [
+      { type: "restaurant", titre: "Restaurants de la vieille ville", detail: "Au pied de l'immeuble" },
+      { type: "marche", titre: "Marché de la vieille ville", detail: "Mardi, vendredi et dimanche matin — 2 min à pied" },
+      { type: "parc", titre: "Jardins de l'Europe & bord du lac", detail: "5 min à pied" },
+      { type: "commerces", titre: "Centre commercial Courier", detail: "10 min à pied" },
+      { type: "supermarche", titre: "Supérette", detail: "3 min à pied" },
+      { type: "sante", titre: "Pharmacie", detail: "4 min à pied" },
+    ],
   },
   {
-    slug: "villa-panorama-nice",
-    nom: "Villa Panorama",
-    ville: "Nice",
-    quartier: "Mont Boron",
-    type: "Villa",
-    accroche: "Vue mer à 180°, piscine chauffée et jardin méditerranéen.",
+    slug: "deux-pieces-batignolles-paris",
+    nom: "Le Nid des Batignolles",
+    ville: "Paris 17e",
+    quartier: "Batignolles",
+    type: "Appartement",
+    accroche: "Deux-pièces cosy à deux pas du square, idéal pour un séjour à deux.",
     description:
-      "Sur les hauteurs du Mont Boron, cette villa offre une vue imprenable sur la Baie des Anges. Rénovation complète des espaces de vie et création d'une terrasse panoramique.",
-    capacite: 8,
-    chambres: 4,
-    sallesDeBain: 3,
-    surface: 210,
-    prixIndicatif: 490,
-    equipements: ["Piscine chauffée", "Vue mer", "Wi-Fi fibre", "Climatisation", "Parking privé", "Barbecue"],
+      "Un deux-pièces chaleureux au calme sur cour, dans un quartier village plein de cafés et de petits commerces. Parquet, plantes, lumière douce : tout est pensé pour se sentir chez soi dès l'arrivée.",
+    capacite: 2,
+    chambres: 1,
+    sallesDeBain: 1,
+    surface: 35,
+    prixIndicatif: 95,
+    equipements: ["Wi-Fi fibre", "Cuisine équipée", "Machine à café", "Lave-linge", "Linge fourni", "Arrivée autonome"],
     photos: [
-      u("photo-1600596542815-ffad4c1539a9"),
-      u("photo-1600585154340-be6161a56a0c"),
-      u("photo-1493809842364-78817add7ffb"),
+      u("photo-1502672023488-70e25813eb80"),
+      u("photo-1522771739844-6a9f6d5f14af"),
+      u("photo-1552321554-5fefe8c9ef14"),
     ],
     travaux: [
       {
-        titre: "Façade & extérieurs",
-        description: "Ravalement, menuiseries aluminium, piscine à débordement et éclairage paysager.",
-        avant: u("photo-1600596542815-ffad4c1539a9"),
-        apres: u("photo-1600596542815-ffad4c1539a9"),
-        filtreDemo: true,
-      },
-      {
-        titre: "Salon",
-        description: "Ouverture sur la terrasse par une baie vitrée de 6 m, sol en pierre naturelle.",
-        avant: u("photo-1493809842364-78817add7ffb"),
-        apres: u("photo-1493809842364-78817add7ffb"),
-        filtreDemo: true,
+        titre: "Séjour",
+        description: "Séjour livré vide : coin repas, salon confortable, tapis, luminaires et plantes pour un intérieur chaleureux.",
+        avant: u("photo-1625334783954-6c85576d0833"),
+        apres: u("photo-1625334782274-db3280c3aceb"),
       },
     ],
-    visite3d: DEMO_3D,
-    position: { lat: 43.6967, lng: 7.2985 },
+    plan: {
+      pieces: [
+        piece("Séjour & cuisine", "sejour", 0, 0, 4, 5),
+        piece("Chambre", "chambre", 4, 0, 3, 3),
+        piece("Entrée", "entree", 4, 3, 1.4, 2),
+        piece("Salle d'eau", "sdb", 5.4, 3, 1.6, 2),
+      ],
+      ouvertures: [
+        porte("h", 4.25, 5, 0.9, -1),
+        passage("v", 4, 3.3, 1.4),
+        porte("h", 4.3, 3, 0.8, -1),
+        porte("v", 5.4, 3.3, 0.7, 1),
+        fenetre("h", 0.8, 0, 2.4),
+        fenetre("v", 0, 1, 3),
+        fenetre("h", 4.8, 0, 1.4),
+        fenetre("v", 7, 0.8, 1.4),
+        fenetre("v", 7, 3.6, 0.7),
+      ],
+    },
+    position: { lat: 48.8867, lng: 2.318 },
     acces: [
-      { type: "avion", titre: "Aéroport Nice Côte d'Azur", detail: "25 min en voiture" },
-      { type: "train", titre: "Gare de Nice-Riquier", detail: "10 min en voiture" },
-      { type: "bus", titre: "Arrêt Mont Boron", detail: "Ligne 33 — 5 min à pied" },
-      { type: "parking", titre: "Parking privé", detail: "2 places dans la propriété" },
+      { type: "metro", titre: "Métro Brochant", detail: "Ligne 13 — 5 min à pied" },
+      { type: "metro", titre: "Métro Pont-Cardinet", detail: "Ligne 14 — 10 min à pied" },
+      { type: "train", titre: "Gare Saint-Lazare", detail: "10 min en métro" },
+      { type: "avion", titre: "Aéroport Paris-Charles-de-Gaulle", detail: "50 min en transports" },
+    ],
+    alentours: [
+      { type: "restaurant", titre: "Cafés et restaurants de la rue des Moines", detail: "3 min à pied" },
+      { type: "marche", titre: "Marché couvert des Batignolles", detail: "5 min à pied" },
+      { type: "parc", titre: "Square des Batignolles", detail: "4 min à pied" },
+      { type: "parc", titre: "Parc Clichy-Batignolles – Martin Luther King", detail: "10 min à pied" },
+      { type: "commerces", titre: "Grands magasins du boulevard Haussmann", detail: "15 min en métro" },
+      { type: "supermarche", titre: "Supermarché", detail: "2 min à pied" },
     ],
   },
   {
-    slug: "chalet-lac-talloires",
-    nom: "Chalet des Dents",
-    ville: "Talloires",
-    quartier: "Bord du lac",
-    type: "Chalet",
-    accroche: "Chalet cosy les pieds dans l'eau, ponton privé.",
+    slug: "maisonnette-montreuil",
+    nom: "La Maisonnette de Montreuil",
+    ville: "Montreuil",
+    quartier: "Bas-Montreuil",
+    type: "Maison",
+    accroche: "Petite maison avec jardinet, à quelques stations de Paris.",
     description:
-      "Un chalet bois entièrement réhabilité face aux Dents de Lanfon. Accès direct au lac par un ponton privé, poêle à bois et sauna pour les soirées d'hiver.",
-    capacite: 6,
-    chambres: 3,
-    sallesDeBain: 2,
-    surface: 120,
-    prixIndicatif: 280,
-    equipements: ["Ponton privé", "Sauna", "Poêle à bois", "Wi-Fi", "Parking", "Kayaks"],
+      "Une maisonnette de plain-pied au fond d'une allée calme, avec un jardinet pour prendre le petit-déjeuner dehors. Deux chambres, une cuisine ouverte et une déco simple et chaleureuse, parfaite en famille ou entre amis.",
+    capacite: 4,
+    chambres: 2,
+    sallesDeBain: 1,
+    surface: 59,
+    prixIndicatif: 120,
+    equipements: ["Jardinet", "Wi-Fi fibre", "Cuisine équipée", "Lave-linge", "Lit bébé sur demande", "Linge fourni"],
     photos: [
-      u("photo-1564013799919-ab600027ffc6"),
-      u("photo-1560448204-e02f11c3d0e2"),
-      u("photo-1522708323590-d24dbb6b0267"),
+      u("photo-1600210492486-724fe5c67fb0"),
+      u("photo-1615874959474-d609969a20ed"),
+      u("photo-1519710164239-da123dc03ef4"),
     ],
     travaux: [
       {
         titre: "Pièce de vie",
-        description: "Isolation, bardage intérieur en mélèze, poêle à bois et grandes ouvertures sur le lac.",
-        avant: u("photo-1560448204-e02f11c3d0e2"),
-        apres: u("photo-1560448204-e02f11c3d0e2"),
-        filtreDemo: true,
+        description: "Cuisine ouverte livrée vide : grande table conviviale, chaises colorées et décoration pour une pièce de vie accueillante.",
+        avant: u("photo-1630699144852-059c10938d27"),
+        apres: u("photo-1630699144057-7d5249ef4e6a"),
       },
     ],
-    visite3d: DEMO_3D,
-    position: { lat: 45.8405, lng: 6.2135 },
+    plan: {
+      pieces: [
+        piece("Séjour", "sejour", 0, 0, 5, 4),
+        piece("Cuisine", "cuisine", 5, 0, 3.4, 4),
+        piece("Chambre 1", "chambre", 0, 4, 3.2, 3),
+        piece("Salle de bain", "sdb", 3.2, 4, 1.8, 3),
+        piece("Chambre 2", "chambre", 5, 4, 3.4, 3),
+        piece("Jardinet", "terrasse", 0, 7, 8.4, 3, false),
+      ],
+      ouvertures: [
+        porte("v", 0, 2.6, 0.9, 1),
+        passage("v", 5, 0.6, 2.8),
+        porte("h", 1, 4, 0.9, 1),
+        porte("h", 3.5, 4, 0.7, 1),
+        porte("h", 6, 4, 0.9, 1),
+        fenetre("h", 1, 0, 3),
+        fenetre("h", 5.8, 0, 1.8),
+        fenetre("v", 8.4, 1, 2),
+        fenetre("h", 0.8, 7, 1.6),
+        fenetre("h", 3.7, 7, 0.8),
+        fenetre("h", 6, 7, 1.6),
+      ],
+    },
+    position: { lat: 48.8556, lng: 2.4235 },
     acces: [
-      { type: "voiture", titre: "Depuis Annecy", detail: "20 min par la D909a" },
-      { type: "bus", titre: "Ligne 62", detail: "Arrêt Talloires Port — 4 min à pied" },
-      { type: "avion", titre: "Aéroport de Genève", detail: "1 h en voiture" },
-      { type: "parking", titre: "Parking", detail: "Place privée devant le chalet" },
+      { type: "metro", titre: "Métro Robespierre", detail: "Ligne 9 — 6 min à pied" },
+      { type: "bus", titre: "Bus", detail: "Plusieurs lignes à 3 min à pied" },
+      { type: "avion", titre: "Aéroport d'Orly", detail: "45 min en transports" },
+      { type: "parking", titre: "Stationnement", detail: "Dans la rue, payant en journée" },
+    ],
+    alentours: [
+      { type: "restaurant", titre: "Restaurants et cafés du Bas-Montreuil", detail: "5 min à pied" },
+      { type: "marche", titre: "Marché de la Croix-de-Chavaux", detail: "2 stations de métro" },
+      { type: "commerces", titre: "Commerces de la Croix-de-Chavaux", detail: "2 stations de métro" },
+      { type: "culture", titre: "Cinéma Le Méliès", detail: "2 stations de métro" },
+      { type: "supermarche", titre: "Supermarché", detail: "5 min à pied" },
+      { type: "boulangerie", titre: "Boulangerie", detail: "3 min à pied" },
+    ],
+  },
+  {
+    slug: "appartement-vincennes",
+    nom: "Le Cocon de Vincennes",
+    ville: "Vincennes",
+    quartier: "Centre-ville",
+    type: "Appartement",
+    accroche: "Appartement lumineux entre le château et le bois.",
+    description:
+      "Au deuxième étage d'un immeuble ancien, un appartement clair et douillet avec une vraie chambre et un canapé-lit confortable. Le bois de Vincennes est à quelques minutes, Paris à un arrêt de RER.",
+    capacite: 3,
+    chambres: 1,
+    sallesDeBain: 1,
+    surface: 42,
+    prixIndicatif: 105,
+    equipements: ["Wi-Fi fibre", "Canapé-lit", "Cuisine équipée", "Lave-vaisselle", "Linge fourni", "Arrivée autonome"],
+    photos: [
+      u("photo-1583847268964-b28dc8f51f92"),
+      u("photo-1586105251261-72a756497a11"),
+      u("photo-1618220179428-22790b461013"),
+    ],
+    travaux: [
+      {
+        titre: "Chambre",
+        description: "Chambre livrée vide : lit douillet, chevets, lampes, tapis et cadres pour une ambiance reposante.",
+        avant: u("photo-1625334783132-bbf53a38e026"),
+        apres: u("photo-1625334782252-da92af3ad887"),
+      },
+    ],
+    plan: {
+      pieces: [
+        piece("Séjour", "sejour", 0, 0, 4.2, 3.6),
+        piece("Cuisine", "cuisine", 4.2, 0, 2.8, 3.6),
+        piece("Chambre", "chambre", 0, 3.6, 3.4, 2.4),
+        piece("Entrée", "entree", 3.4, 3.6, 1.4, 2.4),
+        piece("Salle de bain", "sdb", 4.8, 3.6, 2.2, 2.4),
+      ],
+      ouvertures: [
+        porte("h", 3.65, 6, 0.9, -1),
+        passage("h", 3.5, 3.6, 1.2),
+        passage("v", 4.2, 0.5, 2.3),
+        porte("v", 3.4, 4, 0.8, -1),
+        porte("v", 4.8, 4, 0.7, 1),
+        fenetre("h", 0.6, 0, 1.4),
+        fenetre("h", 2.6, 0, 1.2),
+        fenetre("h", 5, 0, 1.4),
+        fenetre("h", 0.8, 6, 1.8),
+        fenetre("v", 7, 1, 1.6),
+      ],
+    },
+    position: { lat: 48.8474, lng: 2.439 },
+    acces: [
+      { type: "train", titre: "RER A — Vincennes", detail: "7 min à pied" },
+      { type: "metro", titre: "Métro Château de Vincennes", detail: "Ligne 1 — 10 min à pied" },
+      { type: "avion", titre: "Aéroport d'Orly", detail: "40 min en transports" },
+      { type: "parking", titre: "Parking public", detail: "À proximité" },
+    ],
+    alentours: [
+      { type: "restaurant", titre: "Restaurants et commerces de la rue du Midi", detail: "3 min à pied" },
+      { type: "culture", titre: "Château de Vincennes", detail: "10 min à pied" },
+      { type: "parc", titre: "Bois de Vincennes", detail: "12 min à pied" },
+      { type: "marche", titre: "Marché de Vincennes", detail: "5 min à pied" },
+      { type: "commerces", titre: "Centre commercial Val de Fontenay", detail: "2 stations de RER A" },
+      { type: "supermarche", titre: "Supermarché", detail: "2 min à pied" },
+    ],
+  },
+  {
+    slug: "appartement-versailles",
+    nom: "Le Petit Saint-Louis",
+    ville: "Versailles",
+    quartier: "Saint-Louis",
+    type: "Appartement",
+    accroche: "Appartement de charme dans une rue calme, à quelques minutes du château.",
+    description:
+      "Dans le quartier Saint-Louis, un trois-pièces simple et accueillant, avec deux chambres et une grande table pour les repas en famille. Le château, le marché et les gares sont accessibles à pied.",
+    capacite: 4,
+    chambres: 2,
+    sallesDeBain: 1,
+    surface: 52,
+    prixIndicatif: 110,
+    equipements: ["Wi-Fi fibre", "Cuisine équipée", "Lave-linge", "Grande table", "Linge fourni", "Lit bébé sur demande"],
+    photos: [
+      u("photo-1554995207-c18c203602cb"),
+      u("photo-1595526114035-0d45ed16cfbf"),
+      u("photo-1560185007-cde436f6a4d0"),
+    ],
+    travaux: [
+      {
+        titre: "Chambre",
+        description: "Nouvelle literie, tête de lit, peinture douce et rangements pour les valises.",
+        avant: u("photo-1630699376059-b781970715b1"),
+        apres: u("photo-1630699375019-c334927264df"),
+      },
+    ],
+    plan: {
+      pieces: [
+        piece("Séjour", "sejour", 0, 0, 4.6, 3.8),
+        piece("Cuisine", "cuisine", 4.6, 0, 3.4, 3.8),
+        piece("Chambre 1", "chambre", 0, 3.8, 3.1, 2.7),
+        piece("Salle de bain", "sdb", 3.1, 3.8, 1.8, 2.7),
+        piece("Chambre 2", "chambre", 4.9, 3.8, 3.1, 2.7),
+      ],
+      ouvertures: [
+        porte("v", 0, 2.6, 0.9, 1),
+        passage("v", 4.6, 0.5, 2.7),
+        porte("h", 1.9, 3.8, 0.9, 1),
+        porte("h", 3.6, 3.8, 0.7, 1),
+        porte("h", 5.2, 3.8, 0.9, 1),
+        fenetre("h", 0.8, 0, 1.4),
+        fenetre("h", 2.8, 0, 1.2),
+        fenetre("h", 5.6, 0, 1.6),
+        fenetre("h", 0.8, 6.5, 1.4),
+        fenetre("h", 3.7, 6.5, 0.6),
+        fenetre("h", 5.8, 6.5, 1.4),
+        fenetre("v", 8, 4.4, 1.4),
+      ],
+    },
+    position: { lat: 48.7985, lng: 2.127 },
+    acces: [
+      { type: "train", titre: "Versailles Rive Gauche", detail: "RER C — 10 min à pied" },
+      { type: "train", titre: "Versailles Chantiers", detail: "RER C et Transilien — 15 min à pied" },
+      { type: "avion", titre: "Aéroport d'Orly", detail: "35 min en voiture" },
+      { type: "parking", titre: "Parking public", detail: "À proximité" },
+    ],
+    alentours: [
+      { type: "culture", titre: "Château de Versailles", detail: "12 min à pied" },
+      { type: "restaurant", titre: "Restaurants de la rue de Satory", detail: "5 min à pied" },
+      { type: "parc", titre: "Potager du Roi", detail: "5 min à pied" },
+      { type: "marche", titre: "Marché Notre-Dame", detail: "15 min à pied" },
+      { type: "commerces", titre: "Centre commercial Parly 2", detail: "10 min en voiture" },
+      { type: "supermarche", titre: "Supermarché", detail: "4 min à pied" },
     ],
   },
 ];

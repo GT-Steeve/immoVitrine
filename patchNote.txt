@@ -1,21 +1,17 @@
 v0.00.1
-  - page d'accueil : carrousel des logements, avant / après en vedette, services, propriétaires, contact
-  - fiche logement (pages/logement.html?l=<slug>) : galerie, équipements, travaux, visite 3D, plan & accès
-  - comparateur avant / après avec animation de scan, déplaçable à la souris, au doigt et au clavier
-  - plan approximatif OpenStreetMap (l'adresse exacte n'est jamais affichée)
-  - tout le contenu (textes, contact, logements) centralisé dans js/data.js, 3 logements de démonstration
-  - thème (couleurs, polices) modifiable via les variables de css/style.css
-  - README et .gitignore (idea/ et support/ non publiés)
+  - page d'accueil, fiche logement
 v0.00.2
-  - aperçu du lien partagé (WhatsApp, Facebook, Instagram) : balises Open Graph + image 1200x630
-  - icône du site (favicon, icône iPhone, manifest)
+  - aperçu du lien partagé + icône du site
   - photos locales dans support/<slug>/ (local uniquement), photos par défaut sinon
   - page À propos : mission (mise en location, gestion, conciergerie) et approche
-  - lien À propos dans le menu et le pied de page, version du projet affichée dans le pied de page
-  - CI/CD GitHub Actions : vérification du site puis publication automatique sur GitHub Pages
-  - positionnement Île-de-France, « haut de gamme » / « d'exception » remplacés par « singuliers, pensés pour votre confort »
+v0.00.3
+  - visite 3D revue
+  - polish fiche logement (point d'intérêt, bug, avant / après)
 
 ** Next Step **
 faire un app avec réservation et paiemente
-réalisé template avec QR des logement
-revoir visite en 3D, ça doit être un plan dessiné en 3D
+réalisé template avec QR des logement + fiche logement / page web logement
+version reponsive mobile 
+métrique, indice de fréquentation général et par période
+rendre plus séduisant la visite 3D
+indiqué le scrolling de la landing page + page des menu + en savoir plus des landing page

@@ -47,12 +47,14 @@ Après une modification, forcer la mise à jour du cache Facebook / WhatsApp ave
 ### Ajouter un logement
 Copier un bloc dans `js/data.js` : sa page est `pages/logement.html?l=<slug>`.
 - **Avant/après** : mettre les vraies photos dans `avant` / `apres` (même cadrage) et supprimer `filtreDemo`.
-- **Visite 3D** : URL d'intégration Matterport, Kuula, etc. dans `visite3d`.
+- **Plan 2D / 3D** : décrire les pièces et les ouvertures dans `plan` (mesures en mètres, mode d'emploi en haut de `js/data.js`).
+  Le plan vu de dessus se redessine en 3D sur la fiche, et le visiteur peut le faire tourner.
 - **Carte** : coordonnées *approximatives* dans `position` (l'adresse exacte n'est jamais affichée).
 
 ## Fichiers
 - `index.html` : accueil (carrousel, avant/après, services, propriétaires, contact)
-- `pages/logement.html` : fiche d'un logement (galerie, travaux, visite 3D, plan & accès)
+- `pages/logement.html` : fiche d'un logement (galerie, travaux, plan 3D, carte & accès)
+- `js/plan3d.js` : plan du logement, vue de dessus redessinée en 3D
 - `pages/a-propos.html` : mission et approche
 - `js/main.js` : en-tête, pied de page et comparateur avant/après communs à toutes les pages
 
