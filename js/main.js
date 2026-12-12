@@ -15,6 +15,54 @@ const ROOT = /\/pages\//.test(location.pathname) ? "../" : "";
 /** Chemin d'une ressource locale (ex. "img/loft.jpg") valable depuis n'importe quelle page. Les URL complètes restent inchangées. */
 const asset = (p) => (/^([a-z]+:|\/|#)/i.test(p) ? p : ROOT + p);
 
+/*
+ * Photos locales (dossier support/, jamais publié en ligne).
+ * En local uniquement, chaque photo est d'abord cherchée dans support/<slug>/ :
+ *   photo-1.jpg, photo-2.jpg…   → photos du logement (dans l'ordre de data.js)
+ *   avant-1.jpg / apres-1.jpg…  → travaux (dans l'ordre de data.js)
+ * Si le fichier est absent (ou en ligne), la photo par défaut de data.js s'affiche.
+ */
+const EN_LOCAL =
+  location.protocol === "file:" ||
+  /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\]$)|\.local$/.test(location.hostname);
+
+const PHOTO_PAR_DEFAUT = new Map(); // chemin local (tel qu'affiché) → photo par défaut
+
+if (EN_LOCAL) {
+  const local = (slug, fichier, defaut) => {
+    const p = `support/${slug}/${fichier}.jpg`;
+    PHOTO_PAR_DEFAUT.set(asset(p), defaut);
+    return p;
+  };
+  LOGEMENTS.forEach((l) => {
+    l.photos = l.photos.map((p, i) => local(l.slug, `photo-${i + 1}`, p));
+    l.travaux.forEach((t, i) => {
+      t.avant = local(l.slug, `avant-${i + 1}`, t.avant);
+      t.apres = local(l.slug, `apres-${i + 1}`, t.apres);
+    });
+  });
+
+  // Photo locale absente → photo par défaut
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      const defaut = img.tagName === "IMG" && PHOTO_PAR_DEFAUT.get(img.getAttribute("src"));
+      if (defaut) img.src = asset(defaut);
+    },
+    true
+  );
+  // Vraie photo "avant" trouvée → on retire le filtre de démonstration
+  document.addEventListener(
+    "load",
+    (e) => {
+      const img = e.target;
+      if (img.tagName === "IMG" && PHOTO_PAR_DEFAUT.has(img.getAttribute("src"))) img.classList.remove("ba-demo-filter");
+    },
+    true
+  );
+}
+
 function renderHeader() {
   const el = document.getElementById("header");
   if (!el) return;
@@ -27,6 +75,7 @@ function renderHeader() {
         <a href="${ROOT}index.html#transformations">Avant / Après</a>
         <a href="${ROOT}index.html#services">Services</a>
         <a href="${ROOT}index.html#proprietaires">Propriétaires</a>
+        <a href="${ROOT}pages/a-propos.html">À propos</a>
         <a href="${ROOT}index.html#contact" class="btn btn-small">Contact</a>
       </nav>
     </div>`;
@@ -41,11 +90,12 @@ function renderFooter() {
       <div>
         <p class="logo"><span class="logo-mark">◆</span> ${esc(SITE.nom)}</p>
         <p class="muted">${esc(SITE.slogan)}</p>
+        <p class="muted"><a href="${ROOT}pages/a-propos.html">À propos</a></p>
       </div>
       <div class="muted">
         <p>${esc(SITE.ville)}</p>
         <p><a href="${telHref()}">${esc(SITE.telephone)}</a> · <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></p>
-        <p>© ${new Date().getFullYear()} ${esc(SITE.nom)}</p>
+        <p>© ${new Date().getFullYear()} ${esc(SITE.nom)} · <span class="version">${esc(SITE.version)}</span></p>
       </div>
     </div>`;
 }

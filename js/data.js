@@ -5,12 +5,13 @@
 
 const SITE = {
   nom: "Maison Clé",
-  slogan: "Conciergerie & gestion locative haut de gamme",
+  slogan: "Conciergerie & gestion locative",
   description:
     "Nous gérons votre logement de A à Z : accueil des voyageurs, ménage, linge, entretien, travaux de valorisation et optimisation des revenus.",
   telephone: "+33 6 00 00 00 00",
   email: "contact@maison-cle.fr",
-  ville: "Annecy & Côte d'Azur",
+  ville: "Île-de-France",
+  version: "v0.00.2", // affichée dans le pied de page
 };
 
 const u = (id, w = 1600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;

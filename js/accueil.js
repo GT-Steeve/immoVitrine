@@ -10,7 +10,7 @@ const SERVICES = [
 ];
 
 // --- Hero
-document.querySelector(".hero-bg").src = asset((LOGEMENTS[1] || LOGEMENTS[0]).photos[0]);
+document.querySelector(".hero-bg").src = asset(LOGEMENTS[0].photos[0]);
 
 // --- Services
 document.getElementById("services-list").innerHTML = SERVICES.map(

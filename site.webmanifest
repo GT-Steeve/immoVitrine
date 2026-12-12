@@ -1,0 +1,12 @@
+{
+  "name": "Maison Clé — Conciergerie & gestion locative",
+  "short_name": "Maison Clé",
+  "icons": [
+    { "src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "start_url": "./index.html",
+  "display": "browser",
+  "theme_color": "#1e3d34",
+  "background_color": "#faf7f2"
+}

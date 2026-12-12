@@ -190,6 +190,19 @@ p { margin: 0 0 1em; }
 .acces-list strong { display: block; }
 .acces-list span { color: var(--muted); font-size: 0.92rem; }
 
+/* ===== Page À propos ===== */
+.about-head { padding-bottom: 0; }
+.about-lead { font-size: 1.2rem; max-width: 760px; }
+.about-pillars { padding-top: 4rem; }
+.service-step { display: block; font-family: var(--font-serif), serif; font-size: 2rem; color: var(--accent); margin-bottom: 0.4rem; }
+.about-checks { margin: 0; }
+.about-checks li { margin-bottom: 1rem; }
+
+/* Pied de page : version du projet */
+.footer a { text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+.version { font-variant-numeric: tabular-nums; opacity: 0.8; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
