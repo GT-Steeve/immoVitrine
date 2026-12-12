@@ -56,6 +56,7 @@ Copier un bloc dans `js/data.js` : sa page est `pages/logement.html?l=<slug>`.
 - `pages/logement.html` : fiche d'un logement (galerie, travaux, plan 3D, carte & accès)
 - `js/plan3d.js` : plan du logement, vue de dessus redessinée en 3D
 - `pages/a-propos.html` : mission et approche
+- `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `js/data.js`)
 - `js/main.js` : en-tête, pied de page et comparateur avant/après communs à toutes les pages
 
 La version affichée dans le pied de page se change dans `js/data.js` (`SITE.version`).

@@ -84,6 +84,7 @@ if (!l) {
               }
               <div id="travaux-ba"></div>
               <p class="travaux-desc" id="travaux-desc"></p>
+              <a class="btn btn-outline btn-small" id="travaux-lien" href="travaux.html">Voir les étapes, le budget et le devis</a>
             </div>
           </section>`
         : ""
@@ -151,11 +152,14 @@ if (!l) {
   if (l.travaux.length) {
     const box = document.getElementById("travaux-ba");
     const desc = document.getElementById("travaux-desc");
+    const lien = document.getElementById("travaux-lien");
     const tabs = [...main.querySelectorAll(".tabs button")];
     const show = (i) => {
       const t = l.travaux[i];
       box.replaceChildren(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}` }));
       desc.innerHTML = `<strong>${esc(t.titre)} :</strong> ${esc(t.description)}`;
+      lien.href = `travaux.html?l=${encodeURIComponent(l.slug)}&t=${i + 1}`;
+      lien.hidden = !t.devis?.length;
       tabs.forEach((b, j) => {
         b.classList.toggle("is-active", i === j);
         b.setAttribute("aria-selected", i === j);
@@ -168,6 +172,6 @@ if (!l) {
   // --- Plan : vue de dessus 2D redessinée en 3D
   if (l.plan) document.getElementById("plan-3d").append(createPlan3D(l.plan, l.nom));
 
-  // Le lien "Voir tous les travaux" de l'accueil pointe sur #travaux : la section n'existe qu'après le rendu
+  // Un lien vers #travaux ou #plan : la section n'existe qu'après le rendu
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }

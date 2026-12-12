@@ -11,8 +11,12 @@ const SITE = {
   telephone: "+33 6 00 00 00 00",
   email: "contact@maison-cle.fr",
   ville: "Île-de-France",
-  version: "v0.00.3", // affichée dans le pied de page
+  version: "v0.00.4", // affichée dans le pied de page
 };
+
+// Ligne de devis des travaux : lot (étape du chantier), désignation, quantité, unité, prix unitaire HT, taux de TVA
+// (10 % pour les travaux de rénovation d'un logement de plus de 2 ans, 20 % pour le mobilier et la décoration achetés)
+const ligne = (lot, libelle, qte, unite, pu, tva = 10) => ({ lot, libelle, qte, unite, pu, tva });
 
 const u = (id, w = 1600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
@@ -26,6 +30,7 @@ const fenetre = (sens, x, y, l) => ({ type: "fenetre", sens, x, y, l });
  * Un logement :
  * - slug : identifiant dans l'adresse (pages/logement.html?l=<slug>)
  * - travaux : avant / après. Idéalement deux photos de la même pièce, avec le même cadrage.
+ *   duree et devis (lignes ligne(...)) alimentent la page Travaux : étapes, budget et devis.
  *   Sans vraie photo "avant", mettre la photo "après" dans les deux et ajouter "filtreDemo: true" :
  *   un filtre simule alors un "avant" défraîchi.
  * - plan : plan vu de dessus, redessiné en 3D sur la fiche du logement (facultatif)
@@ -67,12 +72,34 @@ const LOGEMENTS = [
         description: "Pièce livrée vide : aménagement complet avec canapé, fauteuils, tapis, rangements et décoration chaleureuse.",
         avant: u("photo-1630699144919-681cf308ae82"),
         apres: u("photo-1630699144035-c0f6311ec482"),
+        duree: "6 jours",
+        devis: [
+          ligne("Préparation", "Protection des sols et nettoyage de fin de chantier", 1, "forfait", 180),
+          ligne("Peinture", "Murs et plafond, 2 couches, blanc cassé mat", 68, "m²", 24),
+          ligne("Électricité", "Pose de 3 suspensions avec variateur", 1, "forfait", 420),
+          ligne("Rangements", "Bibliothèque basse sur mesure, fourniture et pose", 1, "u", 1150),
+          ligne("Mobilier", "Canapé 3 places en tissu", 1, "u", 890, 20),
+          ligne("Mobilier", "Fauteuils en lin", 2, "u", 260, 20),
+          ligne("Mobilier", "Tapis en laine 200 × 290 cm", 1, "u", 340, 20),
+          ligne("Décoration", "Rideaux, coussins, cadres et plantes", 1, "forfait", 480, 20),
+        ],
       },
       {
         titre: "Cuisine",
         description: "Cuisine ouverte avec îlot central, plan de travail en quartz et électroménager neuf.",
         avant: u("photo-1692133219782-070d4ac2aefb"),
         apres: u("photo-1484154218962-a197022b5858"),
+        duree: "12 jours",
+        devis: [
+          ligne("Préparation", "Dépose de l'ancienne cuisine et évacuation en déchetterie", 1, "forfait", 450),
+          ligne("Plomberie", "Reprise des arrivées d'eau et évacuations", 1, "forfait", 680),
+          ligne("Électricité", "Circuits spécialisés (four, plaque) et spots encastrés", 1, "forfait", 890),
+          ligne("Cuisine", "Meubles de cuisine et îlot central, fourniture et pose", 1, "u", 4900),
+          ligne("Cuisine", "Plan de travail en quartz", 4.2, "ml", 380),
+          ligne("Cuisine", "Crédence en carrelage", 3.5, "m²", 95),
+          ligne("Électroménager", "Four, plaque induction, hotte, lave-vaisselle et réfrigérateur", 1, "lot", 2350, 20),
+          ligne("Finitions", "Peinture et joints de finition", 1, "forfait", 380),
+        ],
       },
     ],
     plan: {
@@ -143,6 +170,15 @@ const LOGEMENTS = [
         description: "Séjour livré vide : coin repas, salon confortable, tapis, luminaires et plantes pour un intérieur chaleureux.",
         avant: u("photo-1625334783954-6c85576d0833"),
         apres: u("photo-1625334782274-db3280c3aceb"),
+        duree: "4 jours",
+        devis: [
+          ligne("Peinture", "Murs et plafond, 2 couches, blanc chaud", 55, "m²", 24),
+          ligne("Électricité", "Pose d'une suspension et de 2 appliques", 1, "forfait", 360),
+          ligne("Mobilier", "Canapé d'angle en tissu", 1, "u", 990, 20),
+          ligne("Mobilier", "Table à manger et 4 chaises", 1, "lot", 620, 20),
+          ligne("Mobilier", "Tapis 160 × 230 cm", 1, "u", 220, 20),
+          ligne("Décoration", "Luminaires d'appoint, plantes et coussins", 1, "forfait", 500, 20),
+        ],
       },
     ],
     plan: {
@@ -206,6 +242,15 @@ const LOGEMENTS = [
         description: "Cuisine ouverte livrée vide : grande table conviviale, chaises colorées et décoration pour une pièce de vie accueillante.",
         avant: u("photo-1630699144852-059c10938d27"),
         apres: u("photo-1630699144057-7d5249ef4e6a"),
+        duree: "3 jours",
+        devis: [
+          ligne("Peinture", "Murs et plafond, 2 couches, blanc mat", 72, "m²", 24),
+          ligne("Électricité", "Suspension au-dessus de la table, fourniture et pose", 1, "u", 240),
+          ligne("Mobilier", "Grande table en bois massif", 1, "u", 780, 20),
+          ligne("Mobilier", "Chaises en velours jaune", 6, "u", 95, 20),
+          ligne("Décoration", "Grand tableau, vases et plantes", 1, "forfait", 290, 20),
+          ligne("Équipement", "Vaisselle et ustensiles de cuisine pour 6 personnes", 1, "lot", 420, 20),
+        ],
       },
     ],
     plan: {
@@ -273,6 +318,15 @@ const LOGEMENTS = [
         description: "Chambre livrée vide : lit douillet, chevets, lampes, tapis et cadres pour une ambiance reposante.",
         avant: u("photo-1625334783132-bbf53a38e026"),
         apres: u("photo-1625334782252-da92af3ad887"),
+        duree: "2 jours",
+        devis: [
+          ligne("Peinture", "Murs et plafond, 2 couches, blanc doux", 34, "m²", 24),
+          ligne("Textiles", "Rideaux occultants, fourniture et pose", 1, "u", 210),
+          ligne("Literie", "Lit 140 × 190 cm, sommier et matelas", 1, "lot", 690, 20),
+          ligne("Literie", "Linge de lit hôtelier (2 parures)", 1, "lot", 180, 20),
+          ligne("Mobilier", "Tables de chevet", 2, "u", 85, 20),
+          ligne("Décoration", "Lampes de chevet, tapis, cadres et plante", 1, "forfait", 320, 20),
+        ],
       },
     ],
     plan: {
@@ -338,6 +392,15 @@ const LOGEMENTS = [
         description: "Nouvelle literie, tête de lit, peinture douce et rangements pour les valises.",
         avant: u("photo-1630699376059-b781970715b1"),
         apres: u("photo-1630699375019-c334927264df"),
+        duree: "3 jours",
+        devis: [
+          ligne("Peinture", "Murs et plafond, 2 couches, teinte douce", 38, "m²", 26),
+          ligne("Menuiserie", "Tête de lit sur mesure, fourniture et pose", 1, "u", 420),
+          ligne("Rangements", "Penderie et rangement pour les valises, fourniture et pose", 1, "u", 560),
+          ligne("Literie", "Lit 160 × 200 cm, sommier et matelas", 1, "lot", 790, 20),
+          ligne("Literie", "Linge de lit et plaid", 1, "lot", 210, 20),
+          ligne("Décoration", "Lampes de chevet et plante", 1, "forfait", 160, 20),
+        ],
       },
     ],
     plan: {

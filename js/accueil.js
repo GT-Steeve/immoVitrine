@@ -28,7 +28,7 @@ document.getElementById("services-list").innerHTML = SERVICES.map(
   const t = l.travaux[0];
   if (!t) return;
   document.getElementById("vedette-desc").innerHTML = `<strong>${esc(l.nom)} — ${esc(t.titre)} :</strong> ${esc(t.description)}`;
-  document.getElementById("vedette-lien").href = `pages/logement.html?l=${encodeURIComponent(l.slug)}#travaux`;
+  document.getElementById("vedette-lien").href = `pages/travaux.html?l=${encodeURIComponent(l.slug)}&t=1`;
   document.getElementById("vedette-ba").append(createBeforeAfter({ ...t, alt: l.nom }));
 })();
 

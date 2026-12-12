@@ -7,11 +7,16 @@ v0.00.2
 v0.00.3
   - visite 3D revue
   - polish fiche logement (point d'intérêt, bug, avant / après)
+v0.00.4
+  - mobile : menu hamburger à gauche, logo centré, Contact à droite
+  - landing page : flèche de défilement, mise en page mobile, boutons côte à côte
+  - visite 3D : mobilier, jardin, boussole, vue en coupe
+  - page Travaux : avant / après, étapes, budget et devis par chantier, sélection fixe au défilement
 
 ** Next Step **
-faire un app avec réservation et paiemente
+faire un app avec réservation et paiement
 réalisé template avec QR des logement + fiche logement / page web logement
-version reponsive mobile 
 métrique, indice de fréquentation général et par période
-rendre plus séduisant la visite 3D
-indiqué le scrolling de la landing page + page des menu + en savoir plus des landing page
+en savoir plus des landing page
+revoir les icones et DA
+revoir la position du bouton demander un devis pour améliorer mon logement

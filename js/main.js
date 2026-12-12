@@ -72,8 +72,11 @@ function renderHeader() {
   el.className = "header";
   el.innerHTML = `
     <div class="container header-inner">
+      <button class="nav-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principale">
+        <span></span><span></span><span></span>
+      </button>
       <a href="${ROOT}index.html" class="logo"><span class="logo-mark">◆</span> ${esc(SITE.nom)}</a>
-      <nav class="nav">
+      <nav class="nav" id="nav-principale">
         <a href="${ROOT}index.html#logements">Logements</a>
         <a href="${ROOT}index.html#transformations">Avant / Après</a>
         <a href="${ROOT}index.html#services">Services</a>
@@ -81,7 +84,21 @@ function renderHeader() {
         <a href="${ROOT}pages/a-propos.html">À propos</a>
         <a href="${ROOT}index.html#contact" class="btn btn-small">Contact</a>
       </nav>
+      <a href="${ROOT}index.html#contact" class="btn btn-small header-contact">Contact</a>
     </div>`;
+
+  // Menu hamburger (mobile) : ouvre / ferme le panneau des onglets.
+  const toggle = el.querySelector(".nav-toggle");
+  const ouvrir = (oui) => {
+    el.classList.toggle("is-menu-open", oui);
+    toggle.setAttribute("aria-expanded", String(oui));
+    toggle.setAttribute("aria-label", oui ? "Fermer le menu" : "Ouvrir le menu");
+  };
+  toggle.addEventListener("click", () => ouvrir(!el.classList.contains("is-menu-open")));
+  el.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => ouvrir(false)));
+  document.addEventListener("click", (e) => { if (!el.contains(e.target)) ouvrir(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ouvrir(false); });
+  matchMedia("(min-width: 821px)").addEventListener("change", (m) => { if (m.matches) ouvrir(false); });
 }
 
 function renderFooter() {
@@ -133,8 +150,8 @@ function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
         </span>
       </div>
       <input type="range" min="0" max="100" step="0.5" value="100" class="ba-range" aria-label="Comparer avant et après travaux">
-    </div>
-    <button type="button" class="ba-replay">↻ Rejouer le scan</button>`;
+      <button type="button" class="ba-lecture" aria-label="Lire le scan en boucle" title="Lire le scan en boucle" aria-pressed="false"></button>
+    </div>`;
 
   const frame = root.querySelector(".ba-frame");
   const before = root.querySelector(".ba-before");
@@ -142,7 +159,18 @@ function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
   const labelL = root.querySelector(".ba-label-left");
   const labelR = root.querySelector(".ba-label-right");
   const range = root.querySelector(".ba-range");
+  const lecture = root.querySelector(".ba-lecture");
+  const ICONE_LECTURE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+  const ICONE_STOP = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>';
   let raf = null;
+  let enBoucle = false;
+  const majLecture = () => {
+    const texte = enBoucle ? "Arrêter le scan" : "Lire le scan en boucle";
+    lecture.innerHTML = enBoucle ? ICONE_STOP : ICONE_LECTURE;
+    lecture.setAttribute("aria-label", texte);
+    lecture.title = texte;
+    lecture.setAttribute("aria-pressed", enBoucle);
+  };
 
   // pos = % depuis la gauche : 100 = tout "avant", 0 = tout "après"
   const setPos = (pos) => {
@@ -157,6 +185,27 @@ function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
     if (raf) cancelAnimationFrame(raf);
     raf = null;
     frame.classList.remove("is-scanning");
+    if (enBoucle) (enBoucle = false), majLecture();
+  };
+
+  // Lecture en boucle : aller-retour avant ↔ après jusqu'à l'appui sur « stop »
+  const boucle = () => {
+    stop();
+    enBoucle = true;
+    majLecture();
+    frame.classList.add("is-scanning");
+    const depart = Number(range.value);
+    const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const d = 2200; // durée d'un aller (ms)
+    // On reprend là où se trouve le curseur : on part vers le bord le plus éloigné
+    let de = depart, vers = depart > 50 ? 0 : 100, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / Math.max(1, (d * Math.abs(vers - de)) / 100)); // trajet partiel = plus court
+      setPos(de + (vers - de) * ease(k));
+      if (k >= 1) [de, vers, t0] = [vers, 100 - vers, now];
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
   };
 
   const scan = () => {
@@ -180,7 +229,8 @@ function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
   setPos(100);
   range.addEventListener("pointerdown", stop);
   range.addEventListener("input", () => setPos(Number(range.value)));
-  root.querySelector(".ba-replay").addEventListener("click", scan);
+  majLecture();
+  lecture.addEventListener("click", () => (enBoucle ? stop() : reduceMotion() ? setPos(50) : boucle()));
 
   // Lance le scan une seule fois, quand la moitié du comparateur est visible
   const io = new IntersectionObserver(
