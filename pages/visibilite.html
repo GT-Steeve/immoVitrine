@@ -40,11 +40,11 @@
 
   <main>
     <section class="container detail-head templates-head">
-      <h1>Des templates prêts à l’emploi</h1>
-      <p class="about-lead">Donnez de la visibilité en ligne à votre logement : des mini-sites conçus pour votre bien et des supports numériques pour accueillir vos voyageurs.</p>
+      <h1 data-texte="visibilite.titre">Des templates prêts à l’emploi</h1>
+      <p class="about-lead" data-texte="visibilite.lead">Donnez de la visibilité en ligne à votre logement : des mini-sites conçus pour votre bien et des supports numériques pour accueillir vos voyageurs.</p>
       <div class="templates-choix">
-        <a href="#mini-sites" class="btn">Mini-sites</a>
-        <a href="#supports-numeriques" class="btn btn-outline">Supports numériques</a>
+        <a href="#mini-sites" class="btn" data-texte="visibilite.boutonMiniSites">Mini-sites</a>
+        <a href="#supports-numeriques" class="btn btn-outline" data-texte="visibilite.boutonSupports">Supports numériques</a>
       </div>
     </section>
 
@@ -53,11 +53,13 @@
     </section>
   </main>
 
-  <button type="button" class="haut-de-page" id="haut-de-page" aria-label="Revenir en haut de la page" title="Revenir en haut" hidden>
+  <button type="button" class="haut-de-page" aria-label="Revenir en haut de la page" title="Revenir en haut">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
   <footer id="footer"></footer>
+
+  <script src="../content/contenu.js"></script>
 
   <script src="../js/data.js"></script>
   <script src="../js/main.js"></script>

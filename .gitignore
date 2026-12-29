@@ -1,19 +1,50 @@
-# Notes et photos locales (non publiées)
+# Notes et photos locales (non publiées) : support/ contient aussi la carte de visite (coordonnées personnelles)
 idea/
 support/
 
 # Fichiers système
 .DS_Store
+._*
 Thumbs.db
+Desktop.ini
 
-# Éditeurs
+# Éditeurs et outils
 .vscode/
 .idea/
+.claude/settings.local.json
+*.swp
+*~
 
 # Outils (vérification du site, tests)
 node_modules/
 *.log
 
-# Secrets
+# Secrets et clés
 .env
 .env.*
+*.pem
+*.key
+.htpasswd
+id_rsa*
+
+# Archives et exports (ex. zip envoyé sur Hostinger : il contiendrait le compte de l'administration)
+*.zip
+*.tar
+*.tar.gz
+*.sql
+*.bak
+
+# Administration (Hostinger) : seul le code est publié ; le compte (identifiants.php), les tentatives de
+# connexion et tout autre fichier créé dans admin/prive/ restent sur le serveur
+admin/prive/*
+!admin/prive/.htaccess
+!admin/prive/noyau.php
+!admin/prive/creer-identifiants.php
+
+# Données créées sur le serveur par l'administration : sauvegardes, verrou, fichiers temporaires, photos envoyées
+content/sauvegardes/*
+!content/sauvegardes/.htaccess
+content/.verrou
+content/*.tmp-*
+uploads/*
+!uploads/.htaccess

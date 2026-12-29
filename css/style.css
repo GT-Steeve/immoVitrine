@@ -56,6 +56,7 @@ p { margin: 0 0 1em; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .logo { font-family: var(--font-serif), serif; font-size: 1.35rem; font-weight: 600; text-decoration: none; margin: 0; white-space: nowrap; }
 .logo-mark { color: var(--accent); }
+.logo-img { display: inline-block; height: 1.6em; width: auto; max-width: 8em; object-fit: contain; vertical-align: middle; }
 .nav { display: flex; align-items: center; gap: 1.6rem; }
 .nav a:not(.btn) { text-decoration: none; font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
 .nav a:not(.btn):hover { color: var(--ink); }
@@ -76,10 +77,66 @@ p { margin: 0 0 1em; }
   .nav a:nth-last-child(2) { border-bottom: 0; }
 }
 
-.footer { background: var(--brand); color: #e9e4da; padding: 3rem 0; }
-.footer .muted { color: #b9c2bd; }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; }
-.footer p { margin: 0.2rem 0; }
+.footer { background: var(--brand); color: #e9e4da; padding: 3.5rem 0 1.5rem; }
+.footer p { margin: 0; }
+.footer-haut { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2.5rem 3rem; padding-bottom: 2.5rem; }
+.footer-carte { justify-self: center; }
+.footer-contact { justify-self: end; }
+.footer-marque { display: grid; justify-items: start; gap: 0.5rem; max-width: 24rem; }
+.footer .footer-marque .logo { grid-column: auto; justify-self: start; font-size: 1.6rem; } /* pas le centrage du logo de l'en-tête mobile */
+.footer-slogan { color: #b9c2bd; }
+.footer-titre { margin-bottom: 0.9rem !important; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
+.footer-contact ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.footer-contact li { display: flex; align-items: center; gap: 0.75rem; }
+.footer-contact svg { flex: none; color: var(--accent); }
+.footer-bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem;
+  padding-top: 1.4rem; border-top: 1px solid rgba(233, 228, 218, 0.15); font-size: 0.85rem; color: #b9c2bd; }
+@media (max-width: 900px) {
+  .footer-haut { grid-template-columns: 1fr; justify-items: start; gap: 2rem; padding-bottom: 2rem; }
+  .footer-carte { justify-self: center; grid-row: 3; }
+  .footer-contact { justify-self: start; }
+}
+@media (max-width: 640px) { .footer { padding-top: 2.75rem; } }
+
+/* Carte de visite (recto / verso) */
+.carte-visite { position: relative; width: min(300px, 82vw); aspect-ratio: 85 / 55; cursor: pointer; }
+/* Dessinée à sa taille agrandie (largeur posée par main.js) puis réduite au repos : nette quand elle s'agrandit */
+.carte-visite-zoom { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 85 / 55; perspective: 1200px; container-type: inline-size;
+  transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.carte-visite.est-agrandie { z-index: 200; }
+.carte-visite-face * { pointer-events: none; } /* texte de la carte : ni sélection ni réaction au survol, le clic retourne la carte */
+.carte-visite-incline { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.25s ease-out; }
+.carte-visite:not(:hover) .carte-visite-incline { transition-duration: 0.6s; }
+/* Reflet brillant : une lueur qui suit la souris (--reflet-x / --reflet-y, posés par main.js) et une fine lumière en biais */
+.carte-visite-reflet { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background:
+    radial-gradient(circle at var(--reflet-x, 50%) var(--reflet-y, 50%), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.08) 35%, transparent 65%),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.12) 45%, transparent 60%);
+  background-size: 100% 100%, 250% 100%; background-position: 0 0, var(--reflet-x, 50%) 0;
+  mix-blend-mode: soft-light; }
+/* Sur fond clair, une lueur blanche ne se voit pas : la lumière se marque par contraste (le reste s'assombrit à peine) et un reflet doré */
+.carte-visite-reflet.est-clair { mix-blend-mode: multiply;
+  background:
+    radial-gradient(circle at var(--reflet-x, 50%) var(--reflet-y, 50%), transparent 0, transparent 18%, rgba(70, 50, 40, 0.1) 55%, rgba(70, 50, 40, 0.2) 100%),
+    linear-gradient(115deg, transparent 36%, rgba(200, 161, 90, 0.16) 46%, rgba(200, 161, 90, 0.05) 52%, transparent 60%);
+  background-size: 100% 100%, 250% 100%; background-position: 0 0, var(--reflet-x, 50%) 0; }
+.carte-visite:hover .carte-visite-reflet { opacity: 1; }
+.carte-visite-flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.carte-visite-face { position: absolute; inset: 0; overflow: hidden; border-radius: 5.5% / 8.5%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 4.7cqi 11.3cqi rgba(0, 0, 0, 0.35); }
+.carte-visite-verso { transform: rotateY(180deg); }
+.carte-visite-ombre { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .carte-visite-flip, .carte-visite-zoom, .carte-visite-incline { transition: none; } }
+/* Carte de secours, aux couleurs du site */
+.cv-recto, .cv-verso { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.cv-recto { gap: 2cqi; background: var(--bg); color: var(--brand); }
+.cv-logo { color: var(--accent); font-size: 13cqi; line-height: 1; }
+.cv-logo img { display: block; height: 18cqi; width: auto; }
+.cv-recto .cv-nom { font-family: var(--font-serif), serif; font-size: 10cqi; font-weight: 600; line-height: 1.1; }
+.cv-slogan { font-size: 3.8cqi; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.cv-verso { gap: 2.2cqi; margin: 0; background: var(--bg-alt); color: var(--ink); box-shadow: inset 0 0 0 3cqi var(--bg-alt), inset 0 0 0 calc(3cqi + 1px) var(--line); font-size: 4.6cqi; }
+.cv-verso .cv-nom { font-family: var(--font-serif), serif; font-size: 7.5cqi; font-weight: 600; color: var(--brand); }
+.cv-filet { width: 12cqi; height: 1px; background: var(--accent); }
+.cv-ville { color: var(--muted); }
 
 /* ===== Hero ===== */
 .hero { position: relative; min-height: 86vh; display: grid; align-items: center; color: #fff; overflow: hidden; }
@@ -91,6 +148,15 @@ p { margin: 0 0 1em; }
 @keyframes heroZoom { to { transform: scale(1); } }
 .hero-scroll { position: absolute; left: 50%; bottom: 1.6rem; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.6); color: #fff; animation: heroScroll 2.2s ease-in-out infinite; transition: background 0.2s, color 0.2s; }
 .hero-scroll:hover { background: #fff; color: var(--brand); }
+/* Bouton « revenir en haut » (accueil, Visibilité) : doré, lisible sur les sections claires comme sur le pied de page vert */
+.haut-de-page { position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 90; display: grid; place-items: center; width: 48px; height: 48px; padding: 0;
+  border: 2px solid #fff; border-radius: 50%; background: var(--accent); color: var(--brand); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22); cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity 0.3s, transform 0.3s, visibility 0.3s, background 0.2s, color 0.2s; }
+.haut-de-page.est-visible { opacity: 1; visibility: visible; transform: none; }
+.haut-de-page:hover { background: var(--brand); color: #fff; }
+.haut-de-page:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px) { .haut-de-page { right: 1rem; bottom: 1rem; width: 44px; height: 44px; } }
+body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cache pas le numéro de version */
 @keyframes heroScroll { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
 @media (max-width: 640px) {
   .hero { min-height: calc(100svh - 68px); align-items: center; padding: 2.5rem 0 6rem; }
@@ -123,6 +189,14 @@ p { margin: 0 0 1em; }
 .carousel-track::-webkit-scrollbar { display: none; }
 @media (max-width: 1000px) { .carousel-track { grid-auto-columns: calc((100% - 1.5rem) / 2); } }
 @media (max-width: 640px) { .carousel-track { grid-auto-columns: 86%; } }
+/* Barre sous le carrousel : flèches au centre, « Voir tous les logements » au bord droit */
+.carousel-barre { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; margin-top: 0.5rem; }
+.carousel-barre .carousel-controls { grid-column: 2; margin-top: 0; }
+.carousel-tous { grid-column: 3; justify-self: end; }
+@media (max-width: 760px) {
+  .carousel-barre { grid-template-columns: 1fr; justify-items: center; }
+  .carousel-barre .carousel-controls, .carousel-tous { grid-column: 1; justify-self: center; }
+}
 .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 1.2rem; margin-top: 0.5rem; }
 .carousel-controls > button { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--line); background: #fff; font-size: 1.1rem; cursor: pointer; transition: border-color 0.2s; }
 .carousel-controls > button:hover { border-color: var(--brand); }
@@ -274,9 +348,11 @@ p { margin: 0 0 1em; }
 .checks li::before { content: "✓"; color: var(--accent); font-weight: 700; margin-right: 0.6rem; }
 .checks li { margin-bottom: 0.4rem; }
 .section-dark .btn { background: var(--accent); border-color: var(--accent); color: var(--brand); }
-.stats { display: grid; gap: 1rem; }
-.stats div { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius); padding: 1.5rem 1.8rem; }
-.stats strong { display: block; font-family: var(--font-serif), serif; font-size: 2.4rem; color: var(--accent); line-height: 1.1; }
+/* Chiffre et texte sur la même ligne ; colonnes partagées (subgrid) : les textes s'alignent d'une ligne à l'autre */
+.stats { display: grid; grid-template-columns: max-content 1fr; gap: 1rem; }
+.stats div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; column-gap: 1.4rem; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius); padding: 1.3rem 1.8rem; }
+.stats strong { display: block; font-family: var(--font-serif), serif; font-size: 2.4rem; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; color: var(--accent); line-height: 1.1; white-space: nowrap; } /* chiffres alignés (Playfair : chiffres elzéviriens par défaut) */
+@media (max-width: 480px) { .stats div { column-gap: 1rem; padding: 1.1rem 1.2rem; } .stats strong { font-size: 1.9rem; } }
 .stats span { color: #c9d0cc; }
 .contact { text-align: center; max-width: 720px; }
 .contact .hero-actions { justify-content: center; }
@@ -373,7 +449,24 @@ p { margin: 0 0 1em; }
 .template-mini-cat { padding-inline: 0.3rem; color: var(--muted); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .template-mini strong { padding-inline: 0.3rem; font-size: 1.05rem; line-height: 1.3; }
 .template-mini-demo { padding-inline: 0.3rem; color: var(--brand); font-size: 0.9rem; font-weight: 600; }
-.templates-cta { margin: 2rem 0 0; text-align: center; }
+.section-cta { margin: 2rem 0 0; text-align: center; }
+.section-dark .btn-ghost { background: transparent; border-color: rgba(255, 255, 255, 0.75); color: #fff; }
+.section-dark .btn-ghost:hover { background: #fff; border-color: #fff; color: var(--brand); }
+
+/* ===== Pages Tous les logements, Services, Propriétaires ===== */
+.section-tight { padding-top: 1.5rem; }
+.realisations-grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1.5rem; }
+@media (max-width: 760px) { .realisations-grille { grid-template-columns: 1fr; } }
+.realisation .realisation-lieu { margin: 1.1rem 0 0.25rem; }
+.realisation-lieu a { color: inherit; text-decoration: none; }
+.realisation-lieu a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.realisation h3 { margin: 0 0 0.3rem; }
+.realisation p { margin: 0 0 0.4rem; }
+.realisation-infos { font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+.cards-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem; }
+.services-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1000px) { .services-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .services-4 { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .templates-mini { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 420px) { .templates-mini { gap: 0.8rem; } .template-mini strong { font-size: 0.95rem; } }
 
@@ -383,9 +476,6 @@ p { margin: 0 0 1em; }
   .templates-choix { flex-wrap: nowrap; gap: 0.6rem; }
   .templates-choix .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; padding-inline: 0.9rem; font-size: 0.92rem; }
 }
-.haut-de-page { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--brand); color: #fff; cursor: pointer; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45); transition: transform 0.2s; }
-.haut-de-page:hover { transform: translateY(-3px); }
-.haut-de-page[hidden] { display: none; }
 .templates-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 2rem; }
 .template-carte { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform 0.3s; }
 .template-carte:hover { transform: translateY(-4px); }
@@ -428,10 +518,10 @@ p { margin: 0 0 1em; }
   .demo-cadre[data-ecran] { width: 100% !important; margin: 0; height: 100%; border-radius: 0; box-shadow: none; }
 }
 
-/* Pied de page : version du projet */
-.footer a { text-decoration: none; }
-.footer a:hover { text-decoration: underline; }
-.version { font-variant-numeric: tabular-nums; opacity: 0.8; }
+/* Pied de page : liens et version du projet */
+.footer-contact a { color: inherit; text-decoration: none; }
+.footer-contact a:hover { color: var(--accent); }
+.version { padding: 0.15rem 0.6rem; border: 1px solid rgba(233, 228, 218, 0.25); border-radius: 999px; font-size: 0.78rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

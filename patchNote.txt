@@ -17,6 +17,15 @@ v0.00.5
   - mini-sites : propriétaire (pièce par pièce), Nature, Urbain
   - supports numériques : fiche logement, livret d'accueil, affiche QR à imprimer
   - landing page : section Visibilité et service « Visibilité en ligne »
+v0.01.0
+  - administration (PHP, Hostinger) : connexion sécurisée, logements (ajout, brouillons, photos), sauvegardes
+  - éditeur visuel : crayon ✎ sur chaque texte et photo des pages (accueil, À propos, Visibilité, logements, pied de page)
+  - logo et nom du site modifiables, repris partout (en-tête, pied de page, onglet)
+  - avant / après : photos, titre et description modifiables
+  - nouvelles pages : Tous les logements, Services, Propriétaires, Nos réalisations (tous les travaux)
+  - landing page : boutons « Voir tous… », menu Visibilité vers sa section, bouton revenir en haut
+  - pied de page : carte de visite recto / verso (sens du clic, agrandie au survol, inclinaison et reflet), contact, version
+  - chiffres propriétaires sur une ligne, aperçus des templates (cadre de l'écran bureau)
 
 ** Next Step **
 faire un app avec réservation et paiement

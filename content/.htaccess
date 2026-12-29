@@ -1,0 +1,10 @@
+# Seul contenu.js est lu par les pages du site ; contenu.json, les sauvegardes et le verrou restent privés.
+Options -Indexes
+<FilesMatch "\.(json|tmp.*)$|^\.verrou$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  <Files "contenu.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

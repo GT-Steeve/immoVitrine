@@ -1,31 +1,38 @@
 /* Page d'accueil : carrousel des logements et avant/après en vedette. */
 
-const SERVICES = [
-  { icon: "🔑", titre: "Accueil & remise des clés", texte: "Check-in personnalisé ou arrivée autonome, 7j/7." },
-  { icon: "🧺", titre: "Ménage & linge hôtelier", texte: "Un logement impeccable entre chaque séjour." },
-  { icon: "🛠️", titre: "Travaux de valorisation", texte: "Rénovation et décoration pour augmenter vos revenus." },
-  { icon: "📈", titre: "Tarification optimisée", texte: "Prix ajustés selon la saison et la demande." },
-  { icon: "📸", titre: "Photos & plan 3D", texte: "Une mise en valeur professionnelle de votre bien." },
-  { icon: "💬", titre: "Relation voyageurs", texte: "Réponses rapides, avis soignés, assistance pendant le séjour." },
-  {
-    icon: "🌐",
-    titre: "Visibilité en ligne",
-    texte: "Propriétaires, gagnez en visibilité pour mieux remplir votre bien : mini-site, livret d’accueil ou affiche QR à vos couleurs.",
-    lien: "pages/visibilite.html",
-  },
-];
+// Textes de l'accueil : content/contenu.json (« accueil »), modifiables dans l'administration.
+// Le HTML garde une version de secours, remplacée ici par le contenu.
+const ACCUEIL = CONTENU.accueil || {};
+const valeur = (chemin) => chemin.split(".").reduce((o, k) => o?.[k], ACCUEIL);
+// (enrichi() : **gras** et retours à la ligne, défini dans js/main.js)
+document.querySelectorAll("[data-accueil]").forEach((el) => {
+  const v = valeur(el.dataset.accueil);
+  if (typeof v === "string" && v.trim()) el.innerHTML = enrichi(v);
+});
+const SERVICES = ACCUEIL.services?.liste || [];
+const proprio = ACCUEIL.proprietaires || {};
+if (proprio.points?.length)
+  document.getElementById("proprietaires-points").innerHTML = proprio.points
+    .map((p, i) => `<li data-edit="accueil.proprietaires.points.${i}">${enrichi(p)}</li>`)
+    .join("");
+if (proprio.chiffres?.length)
+  document.getElementById("proprietaires-chiffres").innerHTML = proprio.chiffres
+    .map((c, i) => `<div><strong data-edit="accueil.proprietaires.chiffres.${i}.valeur">${esc(c.valeur)}</strong><span data-edit="accueil.proprietaires.chiffres.${i}.texte">${esc(c.texte)}</span></div>`)
+    .join("");
 
 // --- Hero
-document.querySelector(".hero-bg").src = asset(LOGEMENTS[0].photos[0]);
+const photoAccueil = LOGEMENTS.find((l) => l.photos.length)?.photos[0];
+if (photoAccueil) document.querySelector(".hero-bg").src = asset(photoAccueil);
 
 // --- Services
+// (data-edit / data-edit-photo : repères de l'éditeur visuel de l'administration, sans effet sur le site)
 document.getElementById("services-list").innerHTML = SERVICES.map(
-  (s) => `
+  (s, i) => `
     <div class="service">
-      <span class="service-icon" aria-hidden="true">${s.icon}</span>
-      <h3>${esc(s.titre)}</h3>
-      <p class="muted">${esc(s.texte)}</p>
-      ${s.lien ? `<a class="service-lien" href="${s.lien}">Découvrir →</a>` : ""}
+      <span class="service-icon" aria-hidden="true" data-edit="accueil.services.liste.${i}.icone">${esc(s.icone || "")}</span>
+      <h3 data-edit="accueil.services.liste.${i}.titre">${esc(s.titre)}</h3>
+      <p class="muted" data-edit="accueil.services.liste.${i}.texte">${esc(s.texte)}</p>
+      ${s.lien ? `<a class="service-lien" href="${esc(s.lien)}">Découvrir →</a>` : ""}
     </div>`
 ).join("");
 
@@ -37,20 +44,22 @@ document.getElementById("templates-mini").innerHTML = TEMPLATES
   (t) => `
     <a class="template-mini" href="pages/${t.page}">
       <span class="template-mini-vignette"><img src="${esc(asset(t.vignette))}" alt="" loading="lazy"></span>
-      <span class="template-mini-cat">${esc(t.categorie)}</span>
-      <strong>${esc(t.nom)}</strong>
+      <span class="template-mini-cat" data-texte="visibilite.rubriques.${ancreCategorie(t.categorie)}">${esc(libelleCategorie(t.categorie))}</span>
+      <strong data-texte="visibilite.templates.${t.slug}.nom">${esc(t.nom)}</strong>
       <span class="template-mini-demo">Voir la démo →</span>
     </a>`
 ).join("");
 
 // --- Avant / après en vedette : premier travail du premier logement
 (() => {
-  const l = LOGEMENTS[0];
-  const t = l.travaux[0];
+  const l = LOGEMENTS.find((x) => x.travaux.length);
+  const t = l?.travaux[0];
   if (!t) return;
-  document.getElementById("vedette-desc").innerHTML = `<strong>${esc(l.nom)} — ${esc(t.titre)} :</strong> ${esc(t.description)}`;
-  document.getElementById("vedette-lien").href = `pages/travaux.html?l=${encodeURIComponent(l.slug)}&t=1`;
-  document.getElementById("vedette-ba").append(createBeforeAfter({ ...t, alt: l.nom }));
+  const chemin = `logements.${l.slug}.travaux.0`;
+  document.getElementById("vedette-desc").innerHTML =
+    `<strong><span data-edit="logements.${l.slug}.nom">${esc(l.nom)}</span> — <span data-edit="${chemin}.titre">${esc(t.titre)}</span> :</strong> ` +
+    `<span data-edit="${chemin}.description">${esc(t.description)}</span>`;
+  document.getElementById("vedette-ba").append(createBeforeAfter({ ...t, alt: l.nom, chemin }));
 })();
 
 // --- Carrousel
@@ -62,31 +71,7 @@ document.getElementById("templates-mini").innerHTML = TEMPLATES
   let active = 0;
   let paused = false;
 
-  track.innerHTML = LOGEMENTS.map(
-    (l) => `
-    <article class="card">
-      <a href="pages/logement.html?l=${encodeURIComponent(l.slug)}" class="card-link">
-        <div class="card-media">
-          <img src="${esc(asset(l.photos[0]))}" alt="${esc(l.nom)}" loading="lazy">
-          <span class="card-tag">${esc(l.type)}</span>
-        </div>
-        <div class="card-body">
-          <p class="card-place">${esc(l.ville)} · ${esc(l.quartier)}</p>
-          <h3>${esc(l.nom)}</h3>
-          <p class="card-pitch">${esc(l.accroche)}</p>
-          <ul class="card-facts">
-            <li>${l.capacite} ${pluriel(l.capacite, "voyageur")}</li>
-            <li>${l.chambres} ch.</li>
-            <li>${l.surface} m²</li>
-          </ul>
-          <div class="card-foot">
-            <span>dès <strong>${l.prixIndicatif} €</strong> / nuit</span>
-            <span class="card-cta">Découvrir →</span>
-          </div>
-        </div>
-      </a>
-    </article>`
-  ).join("");
+  track.innerHTML = LOGEMENTS.map(carteLogement).join("");
 
   // Pagination par page visible : 3 cartes par page sur ordinateur, 2 sur tablette, 1 sur mobile.
   // La dernière page est calée sur la fin de la liste (ex. 5 logements par 3 : pages 1–3 puis 3–5).

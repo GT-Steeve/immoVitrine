@@ -27,40 +27,55 @@ if (!l) {
   document.head.append(meta);
 
   // Plan approximatif (OpenStreetMap, sans clé d'API) : on ne montre jamais l'adresse exacte
-  const { lat, lng } = l.position;
-  const bbox = [lng - 0.014, lat - 0.008, lng + 0.014, lat + 0.008].join(",");
-  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
-  const mapLien = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`;
+  // (facultatif : sans position, la carte n'est pas affichée)
+  const pos = l.position && Number.isFinite(+l.position.lat) && Number.isFinite(+l.position.lng) ? l.position : null;
+  const lieu = [l.quartier, l.ville].filter(Boolean).join(", ");
+  const carte = pos
+    ? (() => {
+        const lat = +pos.lat;
+        const lng = +pos.lng;
+        const bbox = [lng - 0.014, lat - 0.008, lng + 0.014, lat + 0.008].join(",");
+        return `<div class="map-frame">
+            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik" title="Plan du quartier — ${esc(l.nom)}" loading="lazy"></iframe>
+            <span class="map-zone" aria-hidden="true"></span>
+            <a class="map-open" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}" target="_blank" rel="noopener noreferrer">Agrandir la carte ↗</a>
+          </div>`;
+      })()
+    : "";
+  const afficherLocalisation = pos || l.acces.length || l.alentours.length;
   const sujet = encodeURIComponent(`Demande — ${l.nom}`);
 
   main.innerHTML = `
     <section class="container detail-head">
       <a href="${ROOT}index.html#logements" class="back">← Tous les logements</a>
-      <p class="eyebrow">${esc(l.type)} · ${esc(l.ville)}, ${esc(l.quartier)}</p>
-      <h1>${esc(l.nom)}</h1>
-      <p class="muted">${esc(l.accroche)}</p>
+      <p class="eyebrow">${esc([l.type, [l.ville, l.quartier].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</p>
+      <h1 data-edit="logements.${l.slug}.nom">${esc(l.nom)}</h1>
+      <p class="muted" data-edit="logements.${l.slug}.accroche">${esc(l.accroche)}</p>
     </section>
 
     <section class="container gallery">
       ${l.photos
-        .map((p, i) => `<img src="${esc(asset(p))}" alt="${esc(l.nom)} — photo ${i + 1}"${i === 0 ? ' class="gallery-main"' : ""}>`)
+        .map((p, i) => `<img src="${esc(asset(p))}" alt="${esc(l.nom)} — photo ${i + 1}"${i === 0 ? ' class="gallery-main"' : ""} data-edit-photo="logements.${l.slug}.photos.${l.sansPhoto ? "+" : i}">`)
         .join("")}
     </section>
 
     <section class="container detail-body">
       <div>
         <ul class="facts">
-          <li><strong>${l.capacite}</strong> ${pluriel(l.capacite, "voyageur")}</li>
-          <li><strong>${l.chambres}</strong> ${pluriel(l.chambres, "chambre")}</li>
-          <li><strong>${l.sallesDeBain}</strong> ${pluriel(l.sallesDeBain, "salle de bain", "salles de bain")}</li>
-          <li><strong>${l.surface}</strong> m²</li>
+          ${[
+            l.capacite && `<li><strong data-edit="logements.${l.slug}.capacite">${l.capacite}</strong> ${pluriel(l.capacite, "voyageur")}</li>`,
+            l.chambres && `<li><strong data-edit="logements.${l.slug}.chambres">${l.chambres}</strong> ${pluriel(l.chambres, "chambre")}</li>`,
+            l.sallesDeBain && `<li><strong data-edit="logements.${l.slug}.sallesDeBain">${l.sallesDeBain}</strong> ${pluriel(l.sallesDeBain, "salle de bain", "salles de bain")}</li>`,
+            l.surface && `<li><strong data-edit="logements.${l.slug}.surface">${l.surface}</strong> m²</li>`,
+          ]
+            .filter(Boolean)
+            .join("")}
         </ul>
-        <p>${esc(l.description)}</p>
-        <h3>Équipements</h3>
-        <ul class="equipements">${l.equipements.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
+        ${l.description ? `<p data-edit="logements.${l.slug}.description">${esc(l.description)}</p>` : ""}
+        ${l.equipements.length ? `<h3>Équipements</h3><ul class="equipements">${l.equipements.map((e, i) => `<li data-edit="logements.${l.slug}.equipements.${i}">${esc(e)}</li>`).join("")}</ul>` : ""}
       </div>
       <aside class="booking-card">
-        <p>à partir de <strong>${l.prixIndicatif} €</strong> / nuit</p>
+        ${l.prixIndicatif ? `<p>à partir de <strong data-edit="logements.${l.slug}.prixIndicatif">${l.prixIndicatif}</strong> <strong>€</strong> / nuit</p>` : "<p><strong>Tarif sur demande</strong></p>"}
         <p class="muted small">Pour connaître les disponibilités et réserver, contactez-nous :</p>
         <a class="btn btn-block" href="mailto:${esc(SITE.email)}?subject=${sujet}">Demander les disponibilités</a>
         <a class="btn btn-outline btn-block" href="${telHref()}">${esc(SITE.telephone)}</a>
@@ -105,21 +120,19 @@ if (!l) {
         : ""
     }
 
-    <section class="section section-alt">
+    ${
+      afficherLocalisation
+        ? `<section class="section section-alt">
       <div class="container">
         <header class="section-head">
           <p class="eyebrow">Localisation</p>
           <h2>Accès & alentours</h2>
         </header>
-        <div class="map-grid">
-          <div class="map-frame">
-            <iframe src="${mapSrc}" title="Plan du quartier — ${esc(l.nom)}" loading="lazy"></iframe>
-            <span class="map-zone" aria-hidden="true"></span>
-            <a class="map-open" href="${mapLien}" target="_blank" rel="noopener noreferrer">Agrandir la carte ↗</a>
-          </div>
+        <div class="${pos ? "map-grid" : ""}">
+          ${carte}
           <div>
-            <p class="map-note">📍 ${esc(l.quartier)}, ${esc(l.ville)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>
-            <h3 class="acces-titre">Se rendre au logement</h3>
+            ${pos ? `<p class="map-note">📍 ${esc(lieu)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>` : ""}
+            ${l.acces.length ? `<h3 class="acces-titre">Se rendre au logement</h3>` : ""}
             <ul class="acces-list">
               ${l.acces
                 .map(
@@ -146,7 +159,9 @@ if (!l) {
             : ""
         }
       </div>
-    </section>`;
+    </section>`
+        : ""
+    }`;
 
   // --- Travaux : un onglet par pièce, le scan est rejoué à chaque changement
   if (l.travaux.length) {
@@ -156,8 +171,9 @@ if (!l) {
     const tabs = [...main.querySelectorAll(".tabs button")];
     const show = (i) => {
       const t = l.travaux[i];
-      box.replaceChildren(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}` }));
-      desc.innerHTML = `<strong>${esc(t.titre)} :</strong> ${esc(t.description)}`;
+      const chemin = `logements.${l.slug}.travaux.${i}`;
+      box.replaceChildren(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}`, chemin }));
+      desc.innerHTML = `<strong><span data-edit="${chemin}.titre">${esc(t.titre)}</span> :</strong> <span data-edit="${chemin}.description">${esc(t.description)}</span>`;
       lien.href = `travaux.html?l=${encodeURIComponent(l.slug)}&t=${i + 1}`;
       lien.hidden = !t.devis?.length;
       tabs.forEach((b, j) => {

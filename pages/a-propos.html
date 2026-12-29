@@ -41,8 +41,8 @@
   <main>
     <section class="container detail-head about-head">
       <p class="eyebrow">À propos · <span data-site="ville"></span></p>
-      <h1>Notre mission</h1>
-      <p class="about-lead">
+      <h1 data-texte="aPropos.titre">Notre mission</h1>
+      <p class="about-lead" data-texte="aPropos.lead">
         Aider les propriétaires d'Île-de-France à <strong>mettre leur logement en location</strong> et à le
         <strong>faire gérer</strong> sereinement, avec un vrai <strong>service de conciergerie</strong>.
         Et offrir aux voyageurs des logements singuliers, confortables, où l'on passe un bon séjour.
@@ -52,30 +52,30 @@
     <section class="section about-pillars">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Ce que nous faisons</p>
-          <h2>Trois métiers, un seul interlocuteur</h2>
+          <p class="eyebrow" data-texte="aPropos.metiersSurtitre">Ce que nous faisons</p>
+          <h2 data-texte="aPropos.metiersTitre">Trois métiers, un seul interlocuteur</h2>
         </header>
         <div class="services">
           <div class="service">
             <span class="service-step">01</span>
-            <h3>Mise en location</h3>
-            <p class="muted">
+            <h3 data-texte="aPropos.metiers.0.titre">Mise en location</h3>
+            <p class="muted" data-texte="aPropos.metiers.0.texte">
               Estimation des revenus, petits travaux de valorisation, photos et plan 3D, rédaction et diffusion
               des annonces : votre logement est prêt à accueillir ses premiers voyageurs.
             </p>
           </div>
           <div class="service">
             <span class="service-step">02</span>
-            <h3>Gestion locative</h3>
-            <p class="muted">
+            <h3 data-texte="aPropos.metiers.1.titre">Gestion locative</h3>
+            <p class="muted" data-texte="aPropos.metiers.1.texte">
               Calendrier, tarifs ajustés selon la saison, échanges avec les voyageurs, suivi des avis et reporting
               mensuel : nous gérons au quotidien, vous gardez la vue d'ensemble.
             </p>
           </div>
           <div class="service">
             <span class="service-step">03</span>
-            <h3>Conciergerie</h3>
-            <p class="muted">
+            <h3 data-texte="aPropos.metiers.2.titre">Conciergerie</h3>
+            <p class="muted" data-texte="aPropos.metiers.2.texte">
               Accueil et remise des clés, ménage et linge entre chaque séjour, petit entretien et assistance 7j/7 :
               chaque voyageur trouve un logement prêt et bien tenu.
             </p>
@@ -87,15 +87,15 @@
     <section class="section section-alt">
       <div class="container split">
         <div>
-          <p class="eyebrow">Notre approche</p>
-          <h2>Pas du luxe : du caractère et du confort</h2>
-          <p class="muted">
+          <p class="eyebrow" data-texte="aPropos.approcheSurtitre">Notre approche</p>
+          <h2 data-texte="aPropos.approcheTitre">Pas du luxe : du caractère et du confort</h2>
+          <p class="muted" data-texte="aPropos.approcheTexte">
             Nous ne cherchons pas le prestige. Nous choisissons des logements qui ont une personnalité, et nous les
             rendons simples et agréables à vivre. Ce qui compte, c'est que les voyageurs s'y sentent bien et
             que les propriétaires soient tranquilles.
           </p>
         </div>
-        <ul class="checks about-checks">
+        <ul class="checks about-checks" data-texte-liste="aPropos.points">
           <li><strong>Des logements singuliers</strong> : un quartier, une déco, une âme, pas un hôtel de plus.</li>
           <li><strong>Le confort avant tout</strong> : bonne literie, équipements utiles, propreté irréprochable.</li>
           <li><strong>La proximité</strong> : une équipe en Île-de-France, joignable et réactive.</li>
@@ -106,17 +106,19 @@
 
     <section class="section section-dark">
       <div class="container contact">
-        <p class="eyebrow">Propriétaires</p>
-        <h2>Vous avez un logement en Île-de-France ?</h2>
-        <p>Parlons-en : nous vous proposons une estimation gratuite de vos revenus.</p>
+        <p class="eyebrow" data-texte="aPropos.contactSurtitre">Propriétaires</p>
+        <h2 data-texte="aPropos.contactTitre">Vous avez un logement en Île-de-France ?</h2>
+        <p data-texte="aPropos.contactTexte">Parlons-en : nous vous proposons une estimation gratuite de vos revenus.</p>
         <div class="hero-actions">
-          <a href="../index.html#contact" class="btn">Nous contacter</a>
+          <a href="../index.html#contact" class="btn" data-texte="aPropos.contactBouton">Nous contacter</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer id="footer"></footer>
+
+  <script src="../content/contenu.js"></script>
 
   <script src="../js/data.js"></script>
   <script src="../js/main.js"></script>

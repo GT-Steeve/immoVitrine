@@ -23,20 +23,24 @@ Nouvelle version : changer `SITE.version` dans `js/data.js` **et** ajouter la ve
 ## Où modifier quoi
 | Quoi | Fichier |
 |---|---|
-| Nom, slogan, contact, logements | `js/data.js` |
-| Textes de l'accueil (services, propriétaires…) | `index.html` et `js/accueil.js` |
+| Nom, slogan, contact, logements | administration (`admin/`) ou `content/contenu.json` |
+| Version, templates | `js/data.js` |
+| Textes de l'accueil (titres, services, propriétaires, chiffres…) | administration (« Pages du site » → Page d'accueil, crayon ✎) ou `content/contenu.json` |
+| Logo et nom en haut à gauche | administration (« Pages du site », crayons ✎ à côté du logo et du nom) : `site.logo` (PNG transparent, sinon le losange ◆) et `site.nom` |
+| Carte de visite du pied de page (recto 2 s / verso 5 s) | fichier `support/carte-logis-bail.html` (hors dépôt, à déposer à la main sur l'hébergement), chemin dans `SITE.carteVisite` (`js/data.js`) ; sans ce fichier (GitHub Pages, ouverture en `file://`) : carte de secours aux couleurs du site, avec logo, nom, slogan et contact |
+| Textes des pages À propos et Visibilité, pied de page | administration (« Pages du site », crayon ✎) ou `content/contenu.json` (`pages`, `site`) |
 | Couleurs / typographie | variables en haut de `css/style.css` |
-| Photos locales | dossier `img/` (puis `"img/ma-photo.jpg"` dans `js/data.js`) |
+| Photos locales | administration, ou dossier `img/` (puis `"img/ma-photo.jpg"` dans `content/contenu.json`) |
 
 ### Vos propres photos (en local seulement)
 Le dossier `support/` n'est pas publié (`.gitignore`). En local, le site y cherche d'abord vos photos, en `.jpg` :
 
 ```
 support/<slug>/photo-1.jpg, photo-2.jpg…   photos du logement
-support/<slug>/avant-1.jpg, apres-1.jpg…   travaux, dans l'ordre de js/data.js
+support/<slug>/avant-1.jpg, apres-1.jpg…   travaux, dans l'ordre de content/contenu.json
 ```
 
-Une photo absente, ou le site en ligne, affiche la photo par défaut de `js/data.js`.
+Une photo absente, ou le site en ligne, affiche la photo de `content/contenu.json`.
 Quand une vraie photo « avant » est trouvée, le filtre de démonstration est retiré automatiquement.
 
 ### Aperçu du lien partagé (WhatsApp, Facebook, Instagram…)
@@ -45,18 +49,75 @@ Image d'aperçu : `img/og-image.jpg` (1200 × 630). Icônes : `img/favicon.svg`,
 Après une modification, forcer la mise à jour du cache Facebook / WhatsApp avec le [débogueur de partage](https://developers.facebook.com/tools/debug/).
 
 ### Ajouter un logement
-Copier un bloc dans `js/data.js` : sa page est `pages/logement.html?l=<slug>`.
-- **Avant/après** : mettre les vraies photos dans `avant` / `apres` (même cadrage) et supprimer `filtreDemo`.
-- **Plan 2D / 3D** : décrire les pièces et les ouvertures dans `plan` (mesures en mètres, mode d'emploi en haut de `js/data.js`).
+Depuis l'administration (« + Ajouter un logement »), ou en copiant un bloc dans `content/contenu.json`
+puis `node .github/scripts/contenu.mjs`. Sa page est `pages/logement.html?l=<slug>`.
+- **Avant/après** : mettre les vraies photos dans `avant` / `apres` (même cadrage) et supprimer `filtreDemo`, ou depuis
+  l'administration : crayons « ✎ Avant » / « ✎ Après » sur la bordure du comparateur (`filtreDemo` est alors retiré seul).
+  Le titre et la description de chaque chantier se modifient aussi au crayon (accueil, fiche logement, page Travaux).
+- **Plan 2D / 3D** : décrire les pièces et les ouvertures dans `plan` (mesures en mètres, format expliqué dans `js/data.js`).
   Le plan vu de dessus se redessine en 3D sur la fiche, et le visiteur peut le faire tourner.
 - **Carte** : coordonnées *approximatives* dans `position` (l'adresse exacte n'est jamais affichée).
+
+## Contenu et administration
+Le contenu modifiable (infos du site, textes de l'accueil et logements) est dans `content/contenu.json`. Les pages lisent
+`content/contenu.js`, généré à partir du JSON : par l'administration à chaque enregistrement, ou à la main avec
+`node .github/scripts/contenu.mjs` (la vérification du site signale un `contenu.js` pas à jour).
+
+L'administration (`admin/`, PHP 8.1 ou plus, extension GD) ne fonctionne que sur un hébergeur PHP (Hostinger),
+pas sur GitHub Pages (qui ne publie pas `admin/`). On y gère les logements (textes, chiffres, prix, photos,
+accès, alentours, carte), leur ordre sur l'accueil, les brouillons, les textes de l'accueil, les infos du site
+et les sauvegardes.
+Les travaux et le plan 3D restent gérés dans `content/contenu.json` par le développeur.
+
+**Éditeur visuel (« Pages du site »)** : page d'arrivée après connexion. On ouvre une vraie page du site (accueil,
+À propos, Visibilité ou fiche logement, brouillons compris ; le pied de page se modifie depuis n'importe laquelle) : chaque texte modifiable porte un crayon ✎ qui le transforme en champ à l'endroit même
+(Entrée pour enregistrer, Échap pour annuler, « Supprimer » pour une ligne d'équipement, un service, un chiffre), et chaque
+photo un crayon qui ouvre une fenêtre pour la remplacer, en ajouter une ou la retirer. Les enregistrements passent par
+`admin/api.php` (connexion et jeton obligatoires, liste blanche des champs modifiables, mêmes contrôles et sauvegardes
+que les formulaires). Les éléments sont repérés dans les pages par `data-edit`, `data-accueil`, `data-site` et
+`data-edit-photo`. Les textes d'À propos et de Visibilité sont dans la rubrique `pages` de `content/contenu.json`
+(`data-texte="aPropos.titre"`, listes `data-texte-liste`), le HTML gardant une version de secours. Pour le catalogue des
+templates, seuls le nom, la description et le titre des rubriques sont modifiables (`pages.visibilite.templates.<slug>`,
+`pages.visibilite.rubriques`) ; le reste (démo, vignette, catégorie, masque) et l'ajout d'un template restent dans `js/data.js`. Pour rendre un nouveau texte modifiable, ajouter le repère et autoriser son chemin dans `type_chemin()`
+(`admin/api.php`). Le formulaire « Logements » reste dans le menu ; ceux des textes de l'accueil et des infos du site n'y sont plus, mais
+restent accessibles à `admin/index.php?p=accueil` (seul endroit pour ajouter un service, un point ou un chiffre) et
+`admin/index.php?p=site` (tout y est aussi modifiable au crayon : nom, slogan, contact dans le pied de page,
+description dans le haut de l'accueil).
+
+- **Créer le compte** (en ligne de commande, en local ou en SSH sur l'hébergeur) : `php admin/prive/creer-identifiants.php`.
+  Mot de passe : 8 caractères minimum, dont 1 minuscule, 1 majuscule, 1 chiffre et 1 caractère spécial parmi
+  `! @ # $ % ^ & * ( ) - _ = + [ ] { } ; : , . ? / ~ | < >`. Lettres accentuées (é, è, à, ç…) et espaces refusés.
+  Le mot de passe n'est jamais stocké en clair : seule son empreinte (hachage **bcrypt, coût 12**, salé) est enregistrée dans
+  `admin/prive/identifiants.php`, jamais versionné. Relancer la commande pour le changer.
+- **Sécurité** : mot de passe haché (bcrypt), session protégée, jeton sur chaque formulaire, blocage 15 min après 5 échecs de connexion,
+  photos vérifiées, réduites (2000 px) et ré-encodées en JPEG, ce qui retire les métadonnées (position GPS).
+  `admin/prive/`, `content/contenu.json` et `content/sauvegardes/` ne sont pas accessibles depuis le navigateur (`.htaccess`).
+- **Sauvegardes** : avant chaque enregistrement, dans `content/sauvegardes/` (les 40 dernières), restaurables depuis l'administration.
+- **Tester en local** : `php -S 127.0.0.1:8000` à la racine, puis http://127.0.0.1:8000/admin/
+  (le serveur intégré de PHP ignore les `.htaccess` : les protections ne s'appliquent que sur l'hébergeur).
+
+### Déploiement sur Hostinger
+Le contenu vit sur le serveur : c'est la collaboratrice qui le modifie, le développeur livre le code.
+1. **Premier envoi** : tout le projet (sauf `.git`, `.github`, `support`, `idea`), HTTPS activé.
+   Puis créer le compte en SSH : `php admin/prive/creer-identifiants.php`.
+2. **Mises à jour suivantes** : ne jamais écraser ce qui est créé sur le serveur :
+   `content/contenu.json`, `content/contenu.js`, `content/sauvegardes/`, `uploads/`,
+   `admin/prive/identifiants.php` et `admin/prive/tentatives.json`.
+3. **Récupérer le contenu en local** : Sauvegardes → « Télécharger le contenu actuel », remplacer `content/contenu.json`,
+   lancer `node .github/scripts/contenu.mjs` ; les photos envoyées sont dans `uploads/` sur le serveur (à copier par FTP).
 
 ## Fichiers
 - `index.html` : accueil (carrousel, avant/après, services, propriétaires, contact)
 - `pages/logement.html` : fiche d'un logement (galerie, travaux, plan 3D, carte & accès)
 - `js/plan3d.js` : plan du logement, vue de dessus redessinée en 3D
 - `pages/a-propos.html` : mission et approche
-- `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `js/data.js`)
+- `pages/tous-les-travaux.html` (+ `js/rubriques.js`) : « Voir tous les travaux » de l'accueil, un avant / après par chantier
+  avec durée, budget TTC et lien vers son détail (`travaux.html?l=<slug>&t=<n°>`) ; textes dans `pages.travaux`.
+- `pages/logements.html`, `pages/services.html`, `pages/proprietaires.html` + `js/rubriques.js` : pages ouvertes par les boutons
+  « Voir tous les logements », « Voir tous les services » et « En savoir plus » (Propriétaires) de l'accueil. Les cartes, services,
+  points forts et chiffres sont ceux de l'accueil (même contenu, mêmes crayons) ; leurs autres textes sont dans `pages.logements`,
+  `pages.services` et `pages.proprietaires` de `content/contenu.json`. Le menu « Visibilité » mène à la section `#visibilite` de l'accueil.
+- `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `content/contenu.json`)
 - `pages/visibilite.html` + `js/templates.js` : catalogue des templates proposés par Maison Clé, par catégorie (liste `TEMPLATES` dans `js/data.js`, `masque: true` pour en retirer un)
 - `pages/ficheLogement.html`, `livretAccueil.html`, `afficheQR.html`, `template3.html`, `template5.html`, `template6.html` + `js/template-demo.js` : démo de chaque template (champ `page` de `TEMPLATES`), avec aperçu bureau / tablette / mobile
 - `supportLogement/` : template « fiche logement », indépendant du site. Seul `config.js` est à modifier
@@ -67,6 +128,7 @@ Copier un bloc dans `js/data.js` : sa page est `pages/logement.html?l=<slug>`.
 - `supportAfficheQR/` : template « affiche QR » à imprimer en A4 ; QR code généré dans la page (`qr.js`)
 - `template-nature/` : template « mini-site Nature » (maison de campagne, pièces une à une, environs)
 - `template-urbain/` : template « mini-site Urbain » (loft en ville, pièces en onglets, quartier)
+- `content/` : contenu du site (`contenu.json`, `contenu.js` généré) ; `admin/` : administration PHP ; `uploads/` : photos envoyées
 - `js/main.js` : en-tête, pied de page et comparateur avant/après communs à toutes les pages
 
 La version affichée dans le pied de page se change dans `js/data.js` (`SITE.version`).

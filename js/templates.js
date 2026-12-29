@@ -4,14 +4,14 @@
 const visibles = TEMPLATES.filter((t) => !t.masque);
 const categories = [...new Set([...TEMPLATE_CATEGORIES, ...visibles.map((t) => t.categorie)])].filter((c) => visibles.some((t) => t.categorie === c));
 
-// id d'ancre d'une catégorie : « Supports numériques » → supports-numeriques
-const ancre = (c) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const ancre = ancreCategorie; // js/data.js
+// (data-texte : repères de l'éditeur visuel de l'administration, sans effet sur le site)
 
 document.getElementById("catalogue").innerHTML = categories
   .map(
     (c) => `
   <section class="templates-categorie" id="${ancre(c)}" aria-labelledby="titre-${ancre(c)}">
-    <h2 id="titre-${ancre(c)}">${esc(c)}</h2>
+    <h2 id="titre-${ancre(c)}" data-texte="visibilite.rubriques.${ancre(c)}">${esc(libelleCategorie(c))}</h2>
     <div class="templates-grille">
       ${visibles
         .filter((t) => t.categorie === c)
@@ -23,10 +23,10 @@ document.getElementById("catalogue").innerHTML = categories
         </a>
         <div class="template-corps">
           <div class="template-titre">
-            <h3>${esc(t.nom)}</h3>
+            <h3 data-texte="visibilite.templates.${t.slug}.nom">${esc(t.nom)}</h3>
             <a class="btn btn-demo" href="${t.page}">Live demo</a>
           </div>
-          <p class="muted">${esc(t.description)}</p>
+          <p class="muted" data-texte="visibilite.templates.${t.slug}.description">${enrichi(t.description)}</p>
         </div>
       </article>`
         )
@@ -36,11 +36,4 @@ document.getElementById("catalogue").innerHTML = categories
   )
   .join("");
 
-/* ----- Bouton « revenir en haut », affiché une fois la page défilée ----- */
-(() => {
-  const bouton = document.getElementById("haut-de-page");
-  const maj = () => (bouton.hidden = scrollY < 500);
-  addEventListener("scroll", maj, { passive: true });
-  maj();
-  bouton.addEventListener("click", () => scrollTo({ top: 0 }));
-})();
+/* (Bouton « revenir en haut » : commun à toutes les pages, dans js/main.js) */

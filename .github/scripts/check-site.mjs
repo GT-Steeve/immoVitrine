@@ -9,7 +9,7 @@ const ok = (msg) => console.log("✓ " + msg);
 
 // 1. Syntaxe JavaScript
 const TEMPLATE_DIRS = ["supportLogement", "supportLivret", "template-proprietaire", "supportAfficheQR", "template-nature", "template-urbain"];
-const jsFiles = ["js", ...TEMPLATE_DIRS].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".js")).map((f) => join(d, f)));
+const jsFiles = ["js", "content", "admin", ...TEMPLATE_DIRS].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".js")).map((f) => join(d, f)));
 for (const f of jsFiles) {
   try {
     execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
@@ -62,7 +62,53 @@ ok(`liens et aperçus de partage (${htmlFiles.length} pages)`);
   ok(`templates (${TEMPLATE_DIRS.length})`);
 }
 
-// 5. Version du pied de page présente dans le patchNote
+// 5. Contenu (content/contenu.json, modifié par l'administration) : lisible, cohérent et contenu.js à jour
+{
+  let c;
+  try {
+    c = JSON.parse(readFileSync("content/contenu.json", "utf8"));
+  } catch (e) {
+    errors.push(`content/contenu.json illisible : ${e.message}`);
+  }
+  if (c) {
+    const slugs = (c.logements || []).map((l) => l.slug);
+    if (!c.site?.email) errors.push("content/contenu.json : site.email manquant");
+    if (!slugs.length) errors.push("content/contenu.json : aucun logement");
+    if (!(c.logements || []).some((l) => l.enLigne !== false)) errors.push("content/contenu.json : aucun logement publié");
+    if (new Set(slugs).size !== slugs.length) errors.push("content/contenu.json : deux logements ont le même slug");
+    for (const l of c.logements || []) if (!/^[a-z0-9-]+$/.test(l.slug || "")) errors.push(`content/contenu.json : slug invalide « ${l.slug} »`);
+    try {
+      execFileSync(process.execPath, [".github/scripts/contenu.mjs", "--verifier"], { stdio: "pipe" });
+    } catch (e) {
+      errors.push(String(e.stderr).trim());
+    }
+  }
+  ok(`contenu (${c?.logements?.length ?? 0} logements)`);
+}
+
+// 6. Administration PHP : syntaxe (si PHP est installé)
+{
+  const php = (args) => execFileSync("php", args, { stdio: "pipe" }).toString();
+  let dispo = true;
+  try {
+    php(["-v"]);
+  } catch {
+    dispo = false;
+  }
+  if (dispo) {
+    const fichiers = ["admin", "admin/prive"].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".php")).map((f) => join(d, f)));
+    for (const f of fichiers) {
+      try {
+        php(["-l", f]);
+      } catch (e) {
+        errors.push(`${f} : erreur PHP\n${e.stdout}`);
+      }
+    }
+    ok(`administration PHP (${fichiers.length} fichiers)`);
+  } else console.log("· PHP absent : vérification de l'administration ignorée");
+}
+
+// 7. Version du pied de page présente dans le patchNote
 const version = readFileSync("js/data.js", "utf8").match(/version:\s*"([^"]+)"/)?.[1];
 if (!version) errors.push("js/data.js : SITE.version manquant");
 else if (!new RegExp(`^${version.replace(/\./g, "\\.")}\\b`, "m").test(readFileSync("patchNote.txt", "utf8")))

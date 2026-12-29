@@ -45,11 +45,11 @@
       <div class="hero-overlay"></div>
       <div class="container hero-content">
         <p class="eyebrow" data-site="ville"></p>
-        <h1>Des logements<br> pour s’évader.</h1>
+        <h1 data-accueil="hero.titre">Des logements<br> pour s’évader.</h1>
         <p class="hero-lead" data-site="description"></p>
         <div class="hero-actions">
-          <a href="#logements" class="btn">Voir nos logements</a>
-          <a href="#proprietaires" class="btn btn-ghost">Je suis propriétaire</a>
+          <a href="#logements" class="btn" data-accueil="hero.boutonLogements">Voir nos logements</a>
+          <a href="#proprietaires" class="btn btn-ghost" data-accueil="hero.boutonProprietaires">Je suis propriétaire</a>
         </div>
       </div>
       <a href="#logements" class="hero-scroll" aria-label="Défiler vers nos logements">
@@ -60,19 +60,22 @@
     <section id="logements" class="section">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Nos adresses</p>
-          <h2>Les logements que nous gérons</h2>
-          <p class="muted">Chaque bien est sélectionné, rénové si besoin, et entretenu par nos équipes.</p>
+          <p class="eyebrow" data-accueil="logements.surtitre">Nos adresses</p>
+          <h2 data-accueil="logements.titre">Les logements que nous gérons</h2>
+          <p class="muted" data-accueil="logements.texte">Chaque bien est sélectionné, rénové si besoin, et entretenu par nos équipes.</p>
         </header>
         <div class="carousel" id="carousel">
           <div class="carousel-track"></div>
-          <div class="carousel-controls">
-            <button type="button" class="prev" aria-label="Logements précédents">←</button>
-            <div class="carousel-pager">
-              <div class="carousel-dots"></div>
-              <span class="carousel-count" aria-live="polite"></span>
+          <div class="carousel-barre">
+            <div class="carousel-controls">
+              <button type="button" class="prev" aria-label="Logements précédents">←</button>
+              <div class="carousel-pager">
+                <div class="carousel-dots"></div>
+                <span class="carousel-count" aria-live="polite"></span>
+              </div>
+              <button type="button" class="next" aria-label="Logements suivants">→</button>
             </div>
-            <button type="button" class="next" aria-label="Logements suivants">→</button>
+            <a href="pages/logements.html" class="btn btn-outline carousel-tous" data-accueil="logements.bouton">Voir tous les logements</a>
           </div>
         </div>
       </div>
@@ -81,9 +84,9 @@
     <section id="transformations" class="section section-alt">
       <div class="container split">
         <div>
-          <p class="eyebrow">Avant / Après</p>
-          <h2>Nous transformons les logements</h2>
-          <p class="muted">
+          <p class="eyebrow" data-accueil="transformations.surtitre">Avant / Après</p>
+          <h2 data-accueil="transformations.titre">Nous transformons les logements</h2>
+          <p class="muted" data-accueil="transformations.texte">
             Nos travaux de valorisation font la différence : plus de réservations, de meilleurs avis et des
             revenus en hausse. Faites glisser la ligne pour comparer.
           </p>
@@ -91,7 +94,7 @@
         </div>
         <div>
           <div id="vedette-ba"></div>
-          <a id="vedette-lien" href="pages/travaux.html" class="btn btn-outline vedette-lien">Voir tous les travaux</a>
+          <a id="vedette-lien" href="pages/tous-les-travaux.html" class="btn btn-outline vedette-lien" data-accueil="transformations.bouton">Voir tous les travaux</a>
         </div>
       </div>
     </section>
@@ -99,30 +102,34 @@
     <section id="services" class="section">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Services</p>
-          <h2>Une gestion complète, sans contrainte</h2>
+          <p class="eyebrow" data-accueil="services.surtitre">Services</p>
+          <h2 data-accueil="services.titre">Une gestion complète, sans contrainte</h2>
         </header>
         <div class="services" id="services-list"></div>
+        <p class="section-cta"><a href="pages/services.html" class="btn btn-outline" data-accueil="services.bouton">Voir tous les services</a></p>
       </div>
     </section>
 
     <section id="proprietaires" class="section section-dark">
       <div class="container split">
         <div>
-          <p class="eyebrow">Propriétaires</p>
-          <h2>Confiez-nous votre bien</h2>
-          <p>
+          <p class="eyebrow" data-accueil="proprietaires.surtitre">Propriétaires</p>
+          <h2 data-accueil="proprietaires.titre">Confiez-nous votre bien</h2>
+          <p data-accueil="proprietaires.texte">
             Nous prenons tout en charge, de la mise en valeur à l'accueil des voyageurs. En option, votre
             logement peut disposer de <strong>son propre site de réservation</strong>, géré par nos soins.
           </p>
-          <ul class="checks">
+          <ul class="checks" id="proprietaires-points">
             <li>Estimation gratuite de vos revenus</li>
             <li>Aucun engagement de durée</li>
             <li>Reporting mensuel transparent</li>
           </ul>
-          <a href="#contact" class="btn">Demander une estimation</a>
+          <div class="hero-actions">
+            <a href="#contact" class="btn" data-accueil="proprietaires.bouton">Demander une estimation</a>
+            <a href="pages/proprietaires.html" class="btn btn-ghost" data-accueil="proprietaires.boutonPage">En savoir plus</a>
+          </div>
         </div>
-        <div class="stats">
+        <div class="stats" id="proprietaires-chiffres">
           <div><strong>+35 %</strong><span>de revenus en moyenne après travaux</span></div>
           <div><strong>4,9 / 5</strong><span>note moyenne des voyageurs</span></div>
           <div><strong>7j/7</strong><span>assistance voyageurs et propriétaires</span></div>
@@ -130,23 +137,23 @@
       </div>
     </section>
 
-    <section id="templates" class="section section-alt">
+    <section id="visibilite" class="section section-alt">
       <div class="container">
         <header class="section-head">
-          <p class="eyebrow">Visibilité</p>
-          <h2>Votre logement en ligne, à votre image</h2>
-          <p class="muted">Mini-sites, livret d’accueil ou affiche QR : des pages prêtes à l’emploi qui se mettent aux couleurs de votre bien.</p>
+          <p class="eyebrow" data-accueil="visibilite.surtitre">Visibilité</p>
+          <h2 data-accueil="visibilite.titre">Votre logement en ligne, à votre image</h2>
+          <p class="muted" data-accueil="visibilite.texte">Mini-sites, livret d’accueil ou affiche QR : des pages prêtes à l’emploi qui se mettent aux couleurs de votre bien.</p>
         </header>
         <div class="templates-mini" id="templates-mini"></div>
-        <p class="templates-cta"><a href="pages/visibilite.html" class="btn btn-outline">Voir tous les templates</a></p>
+        <p class="section-cta"><a href="pages/visibilite.html" class="btn btn-outline" data-accueil="visibilite.bouton">Voir tous les templates</a></p>
       </div>
     </section>
 
     <section id="contact" class="section">
       <div class="container contact">
-        <p class="eyebrow">Contact</p>
-        <h2>Parlons de votre projet</h2>
-        <p class="muted">Une question sur un logement ou sur notre offre de gestion ? Nous répondons sous 24 h.</p>
+        <p class="eyebrow" data-accueil="contact.surtitre">Contact</p>
+        <h2 data-accueil="contact.titre">Parlons de votre projet</h2>
+        <p class="muted" data-accueil="contact.texte">Une question sur un logement ou sur notre offre de gestion ? Nous répondons sous 24 h.</p>
         <div class="hero-actions">
           <a class="btn" data-site-href="email">✉️ <span data-site="email"></span></a>
           <a class="btn btn-outline" data-site-href="tel">📞 <span data-site="telephone"></span></a>
@@ -155,7 +162,13 @@
     </section>
   </main>
 
+  <button type="button" class="haut-de-page" aria-label="Revenir en haut de la page" title="Revenir en haut">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
   <footer id="footer"></footer>
+
+  <script src="content/contenu.js"></script>
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>

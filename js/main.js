@@ -8,7 +8,16 @@ function esc(s) {
 }
 
 /** Accorde un mot avec un nombre : pluriel(1, "chambre") → "chambre", pluriel(2, "chambre") → "chambres". */
+/** Mise en forme simple des textes modifiables : **gras** et retours à la ligne (le reste est échappé). */
+const enrichi = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+
 const pluriel = (n, un, plusieurs = un + "s") => (n > 1 ? plusieurs : un);
+
+/** Logo du site : image envoyée depuis l'administration (site.logo), sinon le losange ◆. */
+const logoMarque = () =>
+  SITE.logo
+    ? `<img class="logo-img" src="${esc(asset(SITE.logo))}" alt="" data-edit-photo="site.logo">`
+    : `<span class="logo-mark" data-edit-photo="site.logo">◆</span>`;
 
 const telHref = () => "tel:" + SITE.telephone.replace(/\s/g, "");
 
@@ -75,13 +84,13 @@ function renderHeader() {
       <button class="nav-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principale">
         <span></span><span></span><span></span>
       </button>
-      <a href="${ROOT}index.html" class="logo"><span class="logo-mark">◆</span> ${esc(SITE.nom)}</a>
+      <a href="${ROOT}index.html" class="logo">${logoMarque()} <span data-edit="site.nom">${esc(SITE.nom)}</span></a>
       <nav class="nav" id="nav-principale">
         <a href="${ROOT}index.html#logements">Logements</a>
         <a href="${ROOT}index.html#transformations">Avant / Après</a>
         <a href="${ROOT}index.html#services">Services</a>
         <a href="${ROOT}index.html#proprietaires">Propriétaires</a>
-        <a href="${ROOT}pages/visibilite.html">Visibilité</a>
+        <a href="${ROOT}index.html#visibilite">Visibilité</a>
         <a href="${ROOT}pages/a-propos.html">À propos</a>
         <a href="${ROOT}index.html#contact" class="btn btn-small">Contact</a>
       </nav>
@@ -106,19 +115,234 @@ function renderFooter() {
   const el = document.getElementById("footer");
   if (!el) return;
   el.className = "footer";
+  // Icônes (trait, couleur d'accent)
+  const icone = (d) =>
+    `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const LIEU = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+  const TEL = '<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>';
+  const MAIL = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>';
   el.innerHTML = `
-    <div class="container footer-inner">
-      <div>
-        <p class="logo"><span class="logo-mark">◆</span> ${esc(SITE.nom)}</p>
-        <p class="muted">${esc(SITE.slogan)}</p>
-        <p class="muted"><a href="${ROOT}pages/a-propos.html">À propos</a> · <a href="${ROOT}pages/visibilite.html">Visibilité</a></p>
+    <div class="container">
+      <div class="footer-haut">
+        <div class="footer-marque">
+          <p class="logo">${logoMarque()} <span data-edit="site.nom">${esc(SITE.nom)}</span></p>
+          <p class="footer-slogan" data-edit="site.slogan">${esc(SITE.slogan)}</p>
+        </div>
+        <div class="footer-carte">${carteVisiteSecours()}</div>
+        <div class="footer-contact">
+          <p class="footer-titre">Contact</p>
+          <ul>
+            <li>${icone(LIEU)}<span data-edit="site.ville">${esc(SITE.ville)}</span></li>
+            <li>${icone(TEL)}<a href="${telHref()}" data-edit="site.telephone">${esc(SITE.telephone)}</a></li>
+            <li>${icone(MAIL)}<a href="mailto:${esc(SITE.email)}" data-edit="site.email">${esc(SITE.email)}</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="muted">
-        <p>${esc(SITE.ville)}</p>
-        <p><a href="${telHref()}">${esc(SITE.telephone)}</a> · <a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a></p>
-        <p>© ${new Date().getFullYear()} ${esc(SITE.nom)} · <span class="version">${esc(SITE.version)}</span></p>
+      <div class="footer-bas">
+        <p>© ${new Date().getFullYear()} ${esc(SITE.nom)}</p>
+        <p class="version" title="Version du site">${esc(SITE.version)}</p>
       </div>
     </div>`;
+  const carte = el.querySelector(".carte-visite");
+  animerCarteVisite(carte);
+  chargerCarteVisite(carte);
+}
+
+/* ----- Carte de visite du pied de page ----- */
+
+/** Carte de secours (fichier de la carte absent) : logo et nom au recto, coordonnées au verso. */
+function carteVisiteSecours() {
+  const logo = SITE.logo ? `<img src="${esc(asset(SITE.logo))}" alt="">` : "◆";
+  return `
+    <div class="carte-visite" role="group" aria-roledescription="carte de visite" aria-label="Carte de visite">
+      <div class="carte-visite-zoom">
+      <div class="carte-visite-incline">
+      <div class="carte-visite-flip">
+        <div class="carte-visite-face carte-visite-recto">
+          <div class="cv-recto">
+            <span class="cv-logo">${logo}</span>
+            <span class="cv-nom">${esc(SITE.nom)}</span>
+            <span class="cv-slogan">${esc(SITE.slogan)}</span>
+          </div>
+          <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
+        </div>
+        <div class="carte-visite-face carte-visite-verso">
+          <div class="cv-verso">
+            <span class="cv-nom">${esc(SITE.nom)}</span>
+            <span class="cv-filet"></span>
+            <span>${esc(SITE.telephone)}</span>
+            <span>${esc(SITE.email)}</span>
+            <span class="cv-ville">${esc(SITE.ville)}</span>
+          </div>
+          <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
+        </div>
+      </div>
+      </div>
+      </div>
+    </div>`;
+}
+
+/**
+ * Retournement automatique : recto visible 2 s, verso 5 s (plus le temps du retournement), en pause au survol.
+ * Un clic retourne la carte (moitié droite : vers la droite, moitié gauche : vers la gauche).
+ * Au survol (souris), la carte s'agrandit à 75 % de l'écran ; elle reprend sa place quand la souris la quitte ou au défilement.
+ * Pour rester nette une fois agrandie, la carte est dessinée à sa grande taille (.carte-visite-zoom) et réduite au repos.
+ * Sous la souris, elle s'incline légèrement vers le pointeur (.carte-visite-incline) et un reflet brillant le suit.
+ * La carte n'a ni lien ni réaction au survol de son texte : c'est une image à regarder.
+ */
+function animerCarteVisite(carte) {
+  if (!carte) return;
+  const [recto, verso] = carte.querySelectorAll(".carte-visite-face");
+  const flip = carte.querySelector(".carte-visite-flip");
+  const RETOURNEMENT = 800; // ms, comme la transition CSS
+  let auVerso = false;
+  let angle = 0; // cumulé : chaque retournement ajoute ou retire 180°, la carte tourne donc toujours dans le sens demandé
+  let minuteur = null;
+  let enPause = false;
+  // sens : 1 = vers la droite (le bord droit s'enfonce), -1 = vers la gauche
+  const montrer = (v, sens = 1) => {
+    if (v !== auVerso) angle += 180 * sens;
+    flip.style.transform = `rotateY(${angle}deg)`;
+    auVerso = v;
+    carte.classList.toggle("est-verso", v);
+    recto.inert = v;
+    verso.inert = !v;
+  };
+  const programmer = () => {
+    clearTimeout(minuteur);
+    if (enPause) return;
+    minuteur = setTimeout(() => {
+      montrer(!auVerso);
+      programmer();
+    }, (auVerso ? 5000 : 2000) + RETOURNEMENT);
+  };
+  const pause = (oui) => {
+    enPause = oui;
+    oui ? clearTimeout(minuteur) : programmer();
+  };
+  // Agrandissement à 75 % de l'écran, centré, mais toujours sous la souris (sinon elle « quitterait » aussitôt la carte agrandie)
+  const zoom = carte.querySelector(".carte-visite-zoom");
+  const souris = matchMedia("(hover: hover) and (pointer: fine)");
+  const ecran = () => [document.documentElement.clientWidth, innerHeight];
+  let echelle = 1; // taille au repos / grande taille
+  const dimensionner = () => {
+    const [vw, vh] = ecran();
+    const w = carte.offsetWidth, h = carte.offsetHeight;
+    const grand = w * Math.max(1, Math.min((0.75 * vw) / w, (0.75 * vh) / h));
+    zoom.style.width = grand + "px";
+    zoom.style.perspective = grand * 4 + "px";
+    echelle = w / grand;
+  };
+  const reduire = () => {
+    carte.classList.remove("est-agrandie");
+    zoom.style.transform = `scale(${echelle})`;
+  };
+  const agrandir = (e) => {
+    if (!souris.matches || echelle >= 1) return;
+    const [vw, vh] = ecran();
+    const r = carte.getBoundingClientRect(); // place au repos (la carte agrandie ne la change pas)
+    const w = r.width / echelle, h = r.height / echelle, marge = 24;
+    const borne = (v, min, max) => Math.min(Math.max(v, min), max);
+    let cx = borne(vw / 2, e.clientX - w / 2 + marge, e.clientX + w / 2 - marge);
+    let cy = borne(vh / 2, e.clientY - h / 2 + marge, e.clientY + h / 2 - marge);
+    cx = borne(cx, w / 2, vw - w / 2);
+    cy = borne(cy, h / 2, vh - h / 2);
+    carte.classList.add("est-agrandie");
+    zoom.style.transform = `translate(${cx - w / 2 - r.left}px, ${cy - h / 2 - r.top}px)`;
+  };
+  dimensionner();
+  reduire();
+
+  // Inclinaison (6° au plus) et reflet qui suivent la souris
+  const incline = carte.querySelector(".carte-visite-incline");
+  const calme = matchMedia("(prefers-reduced-motion: reduce)");
+  let image = null;
+  const suivre = (e) => {
+    if (!souris.matches) return;
+    cancelAnimationFrame(image);
+    image = requestAnimationFrame(() => {
+      const r = zoom.getBoundingClientRect();
+      const x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+      const y = Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1);
+      zoom.style.setProperty("--reflet-x", (x * 100).toFixed(1) + "%");
+      zoom.style.setProperty("--reflet-y", (y * 100).toFixed(1) + "%");
+      if (!calme.matches) incline.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 12).toFixed(2)}deg)`;
+    });
+  };
+  const redresser = () => {
+    cancelAnimationFrame(image);
+    incline.style.transform = "";
+  };
+  carte.addEventListener("mousemove", suivre);
+  addEventListener("scroll", reduire, { passive: true });
+  addEventListener("resize", () => {
+    dimensionner();
+    reduire();
+  });
+  carte.addEventListener("mouseenter", (e) => {
+    pause(true);
+    agrandir(e);
+  });
+  carte.addEventListener("mouseleave", () => {
+    pause(false);
+    reduire();
+    redresser();
+  });
+  carte.addEventListener("click", (e) => {
+    const r = zoom.getBoundingClientRect();
+    montrer(!auVerso, e.clientX >= r.left + r.width / 2 ? 1 : -1); // moitié droite : vers la droite, moitié gauche : vers la gauche
+    programmer();
+  });
+  montrer(false);
+  programmer();
+}
+
+/**
+ * Remplace la carte de secours par la vraie carte (SITE.carteVisite) : on reprend ses deux faces (SVG)
+ * et ses styles, isolés dans un shadow DOM pour ne pas toucher au reste du site. Ses polices (@font-face)
+ * sont ajoutées au document. En cas d'échec (fichier absent, page ouverte sans serveur), la carte de secours reste.
+ */
+async function chargerCarteVisite(carte) {
+  if (!carte || !SITE.carteVisite || location.protocol === "file:") return;
+  try {
+    const r = await fetch(asset(SITE.carteVisite), { cache: "no-cache" });
+    if (!r.ok) return;
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    const faces = [doc.querySelector(".recto svg"), doc.querySelector(".dos svg")];
+    if (faces.some((f) => !f)) return;
+    // Pas de liens sur la carte du pied de page : chaque <a> devient un simple groupe <g> (même contenu, même rendu)
+    faces.forEach((svg) =>
+      svg.querySelectorAll("a").forEach((a) => {
+        const g = doc.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.append(...a.childNodes);
+        a.replaceWith(g);
+      })
+    );
+    const css = [...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+    const POLICE = /@font-face\s*\{[^}]*\}/g;
+    if (!document.getElementById("carte-visite-polices")) {
+      const polices = document.createElement("style");
+      polices.id = "carte-visite-polices";
+      polices.textContent = (css.match(POLICE) || []).join("\n");
+      document.head.append(polices);
+    }
+    const styles = css.replace(POLICE, "").replace(/:root\b/g, ":host");
+    carte.querySelectorAll(".carte-visite-face").forEach((face, i) => {
+      const hote = document.createElement("div");
+      hote.className = "carte-visite-ombre";
+      hote.attachShadow({ mode: "open" }).innerHTML =
+        `<style>${styles}\n.face{position:absolute!important;inset:0;transform:none!important;border-radius:0!important;box-shadow:none!important}*{pointer-events:none!important}</style>` +
+        `<div class="face ${i ? "dos" : "recto"}">${faces[i].outerHTML}</div>`;
+      face.querySelector(".cv-recto, .cv-verso").replaceWith(hote); // le reflet reste par-dessus
+      // Face claire ou foncée ? (le reflet ne s'y dessine pas de la même façon)
+      const fond = getComputedStyle(hote.shadowRoot.querySelector(".face")).backgroundColor.match(/[\d.]+/g)?.map(Number);
+      const clair = !fond || fond[3] === 0 || (0.299 * fond[0] + 0.587 * fond[1] + 0.114 * fond[2]) / 255 > 0.6;
+      face.querySelector(".carte-visite-reflet")?.classList.toggle("est-clair", clair);
+    });
+    carte.classList.add("est-chargee");
+  } catch {
+    /* carte de secours */
+  }
 }
 
 /** Remplit les éléments marqués data-site="nom|slogan|email|..." avec la config SITE. */
@@ -136,13 +360,41 @@ function fillSiteText() {
  * Le visiteur peut ensuite faire glisser la ligne (souris, doigt, clavier).
  * Renvoie l'élément créé.
  */
-function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
+/** Carte d'un logement (carrousel de l'accueil, page « Tous les logements »). data-edit : repères de l'éditeur visuel. */
+function carteLogement(l) {
+  return `
+    <article class="card">
+      <a href="${ROOT}pages/logement.html?l=${encodeURIComponent(l.slug)}" class="card-link">
+        <div class="card-media">
+          <img src="${esc(asset(l.photos[0]))}" alt="${esc(l.nom)}" loading="lazy" data-edit-photo="logements.${l.slug}.photos.${l.sansPhoto ? "+" : 0}">
+          <span class="card-tag" data-edit="logements.${l.slug}.type">${esc(l.type)}</span>
+        </div>
+        <div class="card-body">
+          <p class="card-place">${esc([l.ville, l.quartier].filter(Boolean).join(" · "))}</p>
+          <h3 data-edit="logements.${l.slug}.nom">${esc(l.nom)}</h3>
+          <p class="card-pitch" data-edit="logements.${l.slug}.accroche">${esc(l.accroche)}</p>
+          <ul class="card-facts">
+            ${l.capacite ? `<li>${l.capacite} ${pluriel(l.capacite, "voyageur")}</li>` : ""}
+            ${l.chambres ? `<li>${l.chambres} ch.</li>` : ""}
+            ${l.surface ? `<li>${l.surface} m²</li>` : ""}
+          </ul>
+          <div class="card-foot">
+            <span>${l.prixIndicatif ? `dès <strong data-edit="logements.${l.slug}.prixIndicatif">${l.prixIndicatif}</strong> <strong>€</strong> / nuit` : "Tarif sur demande"}</span>
+            <span class="card-cta">Découvrir →</span>
+          </div>
+        </div>
+      </a>
+    </article>`;
+}
+
+// chemin (facultatif) : « logements.<slug>.travaux.<n> », pour que l'éditeur de l'administration pose un crayon par photo
+function createBeforeAfter({ avant, apres, alt, filtreDemo, chemin }) {
   const root = document.createElement("div");
   root.className = "ba";
   root.innerHTML = `
     <div class="ba-frame">
-      <img src="${esc(asset(apres))}" alt="${esc(alt)} — après travaux" class="ba-img">
-      <img src="${esc(asset(avant))}" alt="${esc(alt)} — avant travaux" class="ba-img ba-before${filtreDemo ? " ba-demo-filter" : ""}">
+      <img src="${esc(asset(apres))}" alt="${esc(alt)} — après travaux" class="ba-img"${chemin ? ` data-edit-photo="${esc(chemin)}.apres"` : ""}>
+      <img src="${esc(asset(avant))}" alt="${esc(alt)} — avant travaux" class="ba-img ba-before${filtreDemo ? " ba-demo-filter" : ""}"${chemin ? ` data-edit-photo="${esc(chemin)}.avant"` : ""}>
       <span class="ba-label ba-label-left">Avant</span>
       <span class="ba-label ba-label-right">Après</span>
       <div class="ba-line" aria-hidden="true">
@@ -248,6 +500,57 @@ function createBeforeAfter({ avant, apres, alt, filtreDemo }) {
   return root;
 }
 
+/**
+ * Textes des pages (« À propos », « Visibilité ») : content/contenu.json, rubrique « pages », modifiables dans l'administration.
+ *   data-texte="aPropos.titre"          → remplacé par CONTENU.pages.aPropos.titre
+ *   data-texte-liste="aPropos.points"   → une puce par élément de la liste
+ * Le HTML garde une version de secours, utilisée si le contenu manque.
+ */
+function fillPageTexts() {
+  const lire = (chemin) => chemin.split(".").reduce((o, k) => o?.[k], CONTENU.pages);
+  document.querySelectorAll("[data-texte-liste]").forEach((ul) => {
+    const liste = lire(ul.dataset.texteListe);
+    if (Array.isArray(liste) && liste.length)
+      ul.innerHTML = liste.map((_, i) => `<li data-texte="${ul.dataset.texteListe}.${i}"></li>`).join("");
+  });
+  document.querySelectorAll("[data-texte]").forEach((el) => {
+    const v = lire(el.dataset.texte);
+    if (typeof v === "string" && v.trim()) el.innerHTML = enrichi(v);
+  });
+}
+
+/**
+ * Nom et logo partout : l'en-tête, le pied de page et la carte de secours lisent déjà SITE.nom / SITE.logo.
+ * Restent le titre de l'onglet, écrit dans le HTML de chaque page avec le nom d'origine, et l'icône de l'onglet.
+ * (Les aperçus de partage, og:title…, sont lus par les réseaux sans JavaScript : ils gardent le nom écrit dans le HTML.)
+ */
+function appliquerNomEtLogo() {
+  const NOM_DES_PAGES = "Maison Clé"; // nom écrit dans les <title> des fichiers HTML
+  if (SITE.nom && SITE.nom !== NOM_DES_PAGES) document.title = document.title.split(NOM_DES_PAGES).join(SITE.nom);
+  if (SITE.logo)
+    document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => {
+      l.href = asset(SITE.logo);
+      l.type = "image/png";
+      l.removeAttribute("sizes");
+    });
+}
+
+/** Bouton « revenir en haut » (.haut-de-page, sur les pages longues : accueil, Visibilité) : visible une fois le haut de page dépassé. */
+function boutonHautDePage() {
+  const bouton = document.querySelector(".haut-de-page");
+  if (!bouton) return;
+  const maj = () => bouton.classList.toggle("est-visible", scrollY > innerHeight * 0.7);
+  addEventListener("scroll", maj, { passive: true });
+  maj();
+  bouton.addEventListener("click", () => {
+    scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+    document.querySelector(".header .logo")?.focus({ preventScroll: true }); // le clavier repart du haut, lui aussi
+  });
+}
+
 renderHeader();
 renderFooter();
+appliquerNomEtLogo();
+boutonHautDePage();
 fillSiteText();
+fillPageTexts();

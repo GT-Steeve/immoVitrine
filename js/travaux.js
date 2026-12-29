@@ -154,12 +154,13 @@ function afficher(index, defiler = false) {
   const { l, t, i } = CHANTIERS[index];
   const { ht, tva, ttc } = totaux(t.devis);
   const lots = etapes(t.devis);
+  const chemin = `logements.${l.slug}.travaux.${i}`;
 
   app.innerHTML = `
     <header class="chantier-head">
       <div>
-        <p class="eyebrow">${esc(l.ville)} · ${esc(l.quartier)}</p>
-        <h2>${esc(t.titre)} — ${esc(l.nom)}</h2>
+        <p class="eyebrow">${esc([l.ville, l.quartier].filter(Boolean).join(" · "))}</p>
+        <h2><span data-edit="${chemin}.titre">${esc(t.titre)}</span> — ${esc(l.nom)}</h2>
       </div>
       <a class="btn btn-outline btn-small" href="logement.html?l=${encodeURIComponent(l.slug)}">Voir le logement</a>
     </header>
@@ -167,7 +168,7 @@ function afficher(index, defiler = false) {
     <div class="chantier-grid">
       <div>
         <div id="chantier-ba"></div>
-        <p class="travaux-desc">${esc(t.description)}</p>
+        <p class="travaux-desc" data-edit="${chemin}.description">${esc(t.description)}</p>
       </div>
       <aside class="budget-card" aria-label="Budget du chantier">
         <p class="budget-label">Budget total</p>
@@ -252,7 +253,7 @@ function afficher(index, defiler = false) {
       </p>
     </section>`;
 
-  app.querySelector("#chantier-ba").append(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}` }));
+  app.querySelector("#chantier-ba").append(createBeforeAfter({ ...t, alt: `${l.nom} — ${t.titre}`, chemin }));
   majBarre(index);
   app.querySelector("[data-imprimer]").addEventListener("click", () => window.print());
 
