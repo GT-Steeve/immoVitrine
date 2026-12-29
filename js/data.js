@@ -11,12 +11,77 @@ const SITE = {
   telephone: "+33 6 00 00 00 00",
   email: "contact@maison-cle.fr",
   ville: "Île-de-France",
-  version: "v0.00.4", // affichée dans le pied de page
+  version: "v0.00.5", // affichée dans le pied de page
 };
 
 // Ligne de devis des travaux : lot (étape du chantier), désignation, quantité, unité, prix unitaire HT, taux de TVA
 // (10 % pour les travaux de rénovation d'un logement de plus de 2 ans, 20 % pour le mobilier et la décoration achetés)
 const ligne = (lot, libelle, qte, unite, pu, tva = 10) => ({ lot, libelle, qte, unite, pu, tva });
+
+/*
+ * Templates proposés par Maison Clé (page pages/visibilite.html) : chacun vit dans son propre dossier,
+ * indépendant du site, et se personnalise aux couleurs du client.
+ */
+// Templates : page = page de démo dans pages/ (son <body data-template> porte le slug du template).
+// nom : affiché sur la carte et dans la démo (constellations pour les mini-sites) ; categorie : rubrique du catalogue ; masque : true pour le retirer du catalogue et de l'accueil.
+// Ordre d'affichage des catégories (catalogue et accueil)
+const TEMPLATE_CATEGORIES = ["Mini-sites", "Supports numériques"];
+const TEMPLATES = [
+  {
+    slug: "fiche-logement",
+    page: "ficheLogement.html", // démo : pages/ficheLogement.html
+    nom: "Fiche logement",
+    categorie: "Supports numériques",
+    description: "Une page pour présenter un logement : galerie photo, équipements, plan 3D interactif, accès et alentours, aux couleurs de votre marque.",
+    demo: "supportLogement/index.html", // depuis la racine du site
+    vignette: "img/templates/fiche-logement.jpg",
+  },
+  {
+    slug: "livret-accueil",
+    page: "livretAccueil.html", // démo : pages/livretAccueil.html
+    nom: "Livret d’accueil",
+    categorie: "Supports numériques",
+    description: "Le livret numérique de vos voyageurs : arrivée pas à pas, Wi-Fi à copier, infos pratiques, règles de la maison et bonnes adresses du quartier.",
+    demo: "supportLivret/index.html",
+    vignette: "img/templates/livret-accueil.jpg",
+  },
+  {
+    slug: "mini-site",
+    page: "template3.html", // démo : pages/template3.html
+    nom: "Andromède", // Mini-site propriétaire
+    categorie: "Mini-sites",
+    description: "Un site vitrine pour votre logement, présenté pièce par pièce, avec votre prix et un contact direct pour recevoir des réservations sans intermédiaire.",
+    demo: "template-proprietaire/index.html",
+    vignette: "img/templates/mini-site.jpg",
+  },
+  {
+    slug: "affiche-qr",
+    page: "afficheQR.html", // démo : pages/afficheQR.html
+    nom: "Affiche QR Code",
+    categorie: "Supports numériques",
+    description: "Une affiche A4 à imprimer pour une vitrine ou un hall : photo, atouts, prix et un QR code qui mène directement à la page du logement.",
+    demo: "supportAfficheQR/index.html",
+    vignette: "img/templates/affiche-qr.jpg",
+  },
+  {
+    slug: "mini-site-nature",
+    page: "template5.html", // démo : pages/template5.html
+    nom: "Cassiopée", // Mini-site Nature
+    categorie: "Mini-sites",
+    description: "Pour une maison de campagne ou un gîte : photo en arche, pièces présentées une à une, environs et réservation en direct.",
+    demo: "template-nature/index.html",
+    vignette: "img/templates/mini-site-nature.jpg",
+  },
+  {
+    slug: "mini-site-urbain",
+    page: "template6.html", // démo : pages/template6.html
+    nom: "Orion", // Mini-site Urbain
+    categorie: "Mini-sites",
+    description: "Pour un loft ou un appartement en ville : style affirmé, pièces en onglets, quartier à pied et réservation en direct.",
+    demo: "template-urbain/index.html",
+    vignette: "img/templates/mini-site-urbain.jpg",
+  },
+];
 
 const u = (id, w = 1600) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 

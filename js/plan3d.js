@@ -494,7 +494,7 @@ function createPlan3D(plan, nom) {
   const jardin = planJardin(plan);
   // Tout ce qui a du volume, trié à chaque image : murs (dessus vert sapin), vitres, meubles, arbres
   const objets = [
-    ...paves.map((b) => ({ ...b, c: b.type === "fenetre" ? "#e9eef0" : "#f6f1e8", dessus: b.type === "fenetre" ? "#8fb3bd" : "#1e3d34" })),
+    ...paves.map((b) => ({ ...b, c: b.type === "fenetre" ? "#e9eef0" : "#f6f1e8", dessus: b.type === "fenetre" ? "#8fb3bd" : "murs" })),
     ...vitres.map((v) => {
       const xs = v.map((q) => q[0]), ys = v.map((q) => q[1]), zs = v.map((q) => q[2]);
       return { vitre: v, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), z0: Math.min(...zs), z1: Math.max(...zs) };
@@ -528,6 +528,12 @@ function createPlan3D(plan, nom) {
   const surface = plan.pieces.filter((p) => p.type !== "terrasse").reduce((s, p) => s + p.l * p.p, 0);
 
   const root = document.createElement("div");
+  // Dessus des murs : couleur principale de la charte (variable CSS --brand), lue une fois la page affichée
+  let teinteMurs = null;
+  const couleurMurs = () => {
+    if (!teinteMurs && root.isConnected) teinteMurs = getComputedStyle(root).getPropertyValue("--brand").trim() || "#1e3d34";
+    return teinteMurs || "#1e3d34";
+  };
   root.className = "plan3d";
   root.innerHTML = `
     <div class="plan3d-bar">
@@ -541,7 +547,7 @@ function createPlan3D(plan, nom) {
         <svg preserveAspectRatio="xMidYMid meet"></svg>
       </div>
       <div class="plan3d-boussole" aria-hidden="true">
-        <svg viewBox="-20 -20 40 40" width="42" height="42"><circle r="19" fill="rgba(255,255,255,0.9)" stroke="#e2d9cb"/><g class="plan3d-aiguille"><text y="-10" text-anchor="middle" font-size="8" font-weight="700" fill="#1e3d34">N</text><path d="M0 -8 L4 2 L0 0 L-4 2 Z" fill="#1e3d34"/><path d="M0 12 L4 2 L0 4 L-4 2 Z" fill="#c9b99c"/></g></svg>
+        <svg viewBox="-20 -20 40 40" width="42" height="42"><circle r="19" fill="rgba(255,255,255,0.9)" stroke="#e2d9cb"/><g class="plan3d-aiguille"><text y="-10" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor">N</text><path d="M0 -8 L4 2 L0 0 L-4 2 Z" fill="currentColor"/><path d="M0 12 L4 2 L0 4 L-4 2 Z" fill="#c9b99c"/></g></svg>
       </div>
       <div class="plan3d-nav" role="toolbar" aria-label="Navigation dans le plan">
         <div class="plan3d-nav-groupe" aria-label="Orientation">
@@ -604,7 +610,7 @@ function createPlan3D(plan, nom) {
           out.push(`<polygon points="${pts(c)}" fill="rgba(170,205,215,0.32)" stroke="#9cbcc6" stroke-width="0.02"/>`);
           continue;
         }
-        const couleur = f.dessus && b.dessus ? b.dessus : planOmbre(b.c, f.n);
+        const couleur = f.dessus && b.dessus ? (b.dessus === "murs" ? couleurMurs() : b.dessus) : planOmbre(b.c, f.n);
         out.push(`<polygon points="${pts(c)}" fill="${couleur}" stroke="${couleur}" stroke-width="0.012" stroke-linejoin="round"/>`);
       }
     };
@@ -858,6 +864,7 @@ function createPlan3D(plan, nom) {
   });
 
   dessine();
+  requestAnimationFrame(() => !teinteMurs && dessine()); // la couleur de la charte n'est lisible qu'une fois le plan dans la page
 
   // Le plan apparaît en 2D, puis se redessine en 3D quand il est visible à l'écran
   const io = new IntersectionObserver(

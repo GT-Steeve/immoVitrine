@@ -57,6 +57,16 @@ Copier un bloc dans `js/data.js` : sa page est `pages/logement.html?l=<slug>`.
 - `js/plan3d.js` : plan du logement, vue de dessus redessinée en 3D
 - `pages/a-propos.html` : mission et approche
 - `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `js/data.js`)
+- `pages/visibilite.html` + `js/templates.js` : catalogue des templates proposés par Maison Clé, par catégorie (liste `TEMPLATES` dans `js/data.js`, `masque: true` pour en retirer un)
+- `pages/ficheLogement.html`, `livretAccueil.html`, `afficheQR.html`, `template3.html`, `template5.html`, `template6.html` + `js/template-demo.js` : démo de chaque template (champ `page` de `TEMPLATES`), avec aperçu bureau / tablette / mobile
+- `supportLogement/` : template « fiche logement », indépendant du site. Seul `config.js` est à modifier
+  (identité du client : nom, logo, couleurs, polices, contact ; et le logement). `plan3d.js` est une copie de
+  `js/plan3d.js` : la vérification du site signale toute différence.
+- `supportLivret/` : template « livret d'accueil » (arrivée, Wi-Fi, infos pratiques, adresses)
+- `template-proprietaire/` : template « mini-site propriétaire » (le logement pièce par pièce, réservation en direct)
+- `supportAfficheQR/` : template « affiche QR » à imprimer en A4 ; QR code généré dans la page (`qr.js`)
+- `template-nature/` : template « mini-site Nature » (maison de campagne, pièces une à une, environs)
+- `template-urbain/` : template « mini-site Urbain » (loft en ville, pièces en onglets, quartier)
 - `js/main.js` : en-tête, pied de page et comparateur avant/après communs à toutes les pages
 
 La version affichée dans le pied de page se change dans `js/data.js` (`SITE.version`).

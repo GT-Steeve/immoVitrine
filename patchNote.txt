@@ -12,6 +12,11 @@ v0.00.4
   - landing page : flèche de défilement, mise en page mobile, boutons côte à côte
   - visite 3D : mobilier, jardin, boussole, vue en coupe
   - page Travaux : avant / après, étapes, budget et devis par chantier, sélection fixe au défilement
+v0.00.5
+  - page Visibilité (onglet du menu) : mini-sites et supports numériques, démo responsive bureau / tablette / mobile
+  - mini-sites : propriétaire (pièce par pièce), Nature, Urbain
+  - supports numériques : fiche logement, livret d'accueil, affiche QR à imprimer
+  - landing page : section Visibilité et service « Visibilité en ligne »
 
 ** Next Step **
 faire un app avec réservation et paiement

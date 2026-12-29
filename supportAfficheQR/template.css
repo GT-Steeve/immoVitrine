@@ -1,0 +1,75 @@
+/* Template « affiche QR » proposé par Maison Clé — indépendant du site.
+ * Couleurs et polices : config.js (AGENCE). Ces valeurs ne sont que les valeurs par défaut.
+ * L'affiche est une feuille A4 (210 × 297 mm) ; les tailles en « cqw » suivent la largeur de la feuille,
+ * pour que l'aperçu à l'écran et l'impression soient identiques. */
+:root {
+  --bg: #f7f5f1;
+  --ink: #1f2430;
+  --muted: #5d6372;
+  --brand: #23395b;
+  --accent: #c0703f;
+  --font-titres: "Fraunces";
+  --font-texte: "Inter";
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: color-mix(in srgb, var(--bg) 70%, #9aa0aa); color: var(--ink); font-family: var(--font-texte), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+p, ul { margin: 0; }
+
+.btn { display: inline-flex; align-items: center; padding: 0.7rem 1.4rem; border: 0; border-radius: 99px; background: var(--brand); color: #fff; font: 600 0.95rem var(--font-texte), system-ui, sans-serif; cursor: pointer; transition: transform 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+
+/* ----- Barre d'outils (écran uniquement) ----- */
+.outils { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.8rem 1.4rem; padding: 1.2rem 1.25rem; text-align: center; font-size: 0.92rem; color: var(--muted); }
+.outils code { background: rgba(255, 255, 255, 0.6); padding: 0.1em 0.4em; border-radius: 6px; }
+
+/* ----- Feuille A4 ----- */
+.feuille {
+  container-type: inline-size;
+  width: min(210mm, 100vw - 2rem);
+  aspect-ratio: 210 / 297;
+  margin: 0 auto 2.5rem;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
+}
+
+.feuille-photo { position: relative; height: 33%; flex: none; }
+.feuille-photo img { width: 100%; height: 100%; object-fit: cover; }
+.feuille-marque { position: absolute; top: 4cqw; left: 5.5cqw; padding: 1.4cqw 3cqw; border-radius: 99px; background: #fff; color: var(--brand); font: 600 2.6cqw var(--font-titres), Georgia, serif; }
+.marque-logo { height: 4cqw; width: auto; }
+
+.feuille-corps { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 5cqw 7cqw 0; }
+.feuille-accroche { color: var(--accent); font-size: 2.4cqw; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.feuille h1 { margin: 1.2cqw 0 0.6cqw; font: 500 7.4cqw/1.05 var(--font-titres), Georgia, serif; color: var(--brand); }
+.feuille-ville { font-size: 3.4cqw; color: var(--muted); }
+.feuille-chiffres { display: flex; flex-wrap: wrap; gap: 1.6cqw; margin-top: 3.2cqw; }
+.feuille-chiffres span { padding: 1.1cqw 2.6cqw; border-radius: 99px; background: color-mix(in srgb, var(--brand) 9%, #fff); color: var(--brand); font-size: 2.5cqw; font-weight: 600; }
+.feuille-atouts { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqw 4cqw; margin-top: 3.2cqw; font-size: 2.6cqw; }
+.feuille-atouts li { display: flex; align-items: center; gap: 1.8cqw; }
+.feuille-atouts li::before { content: ""; flex: none; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: var(--accent); }
+
+.feuille-qr { margin-top: auto; margin-bottom: 4.5cqw; display: flex; align-items: center; gap: 5cqw; padding: 3cqw; border: 0.5cqw solid var(--brand); border-radius: 3cqw; }
+.qr { flex: none; width: 25cqw; }
+.qr svg { display: block; width: 100%; height: auto; }
+.qr-erreur { color: #b00020; font-size: 2.2cqw; }
+.qr-texte { display: flex; flex-direction: column; gap: 1.8cqw; }
+.qr-appel { font: 500 4.2cqw/1.15 var(--font-titres), Georgia, serif; color: var(--brand); }
+.qr-prix { font-size: 2.8cqw; color: var(--muted); }
+.qr-prix strong { color: var(--accent); font-size: 4cqw; }
+.qr-lien { font-size: 2cqw; color: var(--muted); overflow-wrap: anywhere; }
+
+.feuille-pied { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.8cqw 2.6cqw; padding: 3cqw 5cqw; background: var(--brand); color: #fff; font-size: 2.1cqw; }
+.feuille-pied strong { font: 600 2.8cqw var(--font-titres), Georgia, serif; }
+
+/* ----- Impression : uniquement la feuille, en A4 sans marges ----- */
+@page { size: A4; margin: 0; }
+@media print {
+  body { background: #fff; }
+  .outils { display: none; }
+  .feuille { width: 210mm; height: 297mm; aspect-ratio: auto; margin: 0; box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

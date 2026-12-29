@@ -8,7 +8,8 @@ const errors = [];
 const ok = (msg) => console.log("✓ " + msg);
 
 // 1. Syntaxe JavaScript
-const jsFiles = readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => join("js", f));
+const TEMPLATE_DIRS = ["supportLogement", "supportLivret", "template-proprietaire", "supportAfficheQR", "template-nature", "template-urbain"];
+const jsFiles = ["js", ...TEMPLATE_DIRS].flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".js")).map((f) => join(d, f)));
 for (const f of jsFiles) {
   try {
     execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
@@ -44,7 +45,24 @@ for (const file of htmlFiles) {
 }
 ok(`liens et aperçus de partage (${htmlFiles.length} pages)`);
 
-// 4. Version du pied de page présente dans le patchNote
+// 4. Templates : ressources présentes, et plan 3D identique à celui du site
+{
+  for (const dir of TEMPLATE_DIRS) {
+    const file = `${dir}/index.html`;
+    if (!existsSync(file)) { errors.push(`${file} introuvable`); continue; }
+    for (const [, ref] of readFileSync(file, "utf8").matchAll(/\s(?:src|href)="([^"]+)"/g)) {
+      if (/^([a-z]+:|#|\/\/)/i.test(ref)) continue;
+      if (!existsSync(normalize(join(dirname(file), ref.split(/[?#]/)[0])))) errors.push(`${file} : ressource introuvable « ${ref} »`);
+    }
+  }
+  if (readFileSync("supportLogement/plan3d.js", "utf8") !== readFileSync("js/plan3d.js", "utf8"))
+    errors.push("supportLogement/plan3d.js diffère de js/plan3d.js : recopier js/plan3d.js dans le template");
+  const data = readFileSync("js/data.js", "utf8");
+  for (const [, chemin] of data.matchAll(/(?:demo|vignette): "([^"]+)"/g)) if (!existsSync(chemin)) errors.push(`js/data.js : fichier de template introuvable ${chemin}`);
+  ok(`templates (${TEMPLATE_DIRS.length})`);
+}
+
+// 5. Version du pied de page présente dans le patchNote
 const version = readFileSync("js/data.js", "utf8").match(/version:\s*"([^"]+)"/)?.[1];
 if (!version) errors.push("js/data.js : SITE.version manquant");
 else if (!new RegExp(`^${version.replace(/\./g, "\\.")}\\b`, "m").test(readFileSync("patchNote.txt", "utf8")))

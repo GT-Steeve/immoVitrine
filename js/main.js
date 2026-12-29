@@ -81,6 +81,7 @@ function renderHeader() {
         <a href="${ROOT}index.html#transformations">Avant / Après</a>
         <a href="${ROOT}index.html#services">Services</a>
         <a href="${ROOT}index.html#proprietaires">Propriétaires</a>
+        <a href="${ROOT}pages/visibilite.html">Visibilité</a>
         <a href="${ROOT}pages/a-propos.html">À propos</a>
         <a href="${ROOT}index.html#contact" class="btn btn-small">Contact</a>
       </nav>
@@ -98,7 +99,7 @@ function renderHeader() {
   el.querySelectorAll(".nav a").forEach((a) => a.addEventListener("click", () => ouvrir(false)));
   document.addEventListener("click", (e) => { if (!el.contains(e.target)) ouvrir(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") ouvrir(false); });
-  matchMedia("(min-width: 821px)").addEventListener("change", (m) => { if (m.matches) ouvrir(false); });
+  matchMedia("(min-width: 1001px)").addEventListener("change", (m) => { if (m.matches) ouvrir(false); });
 }
 
 function renderFooter() {
@@ -110,7 +111,7 @@ function renderFooter() {
       <div>
         <p class="logo"><span class="logo-mark">◆</span> ${esc(SITE.nom)}</p>
         <p class="muted">${esc(SITE.slogan)}</p>
-        <p class="muted"><a href="${ROOT}pages/a-propos.html">À propos</a></p>
+        <p class="muted"><a href="${ROOT}pages/a-propos.html">À propos</a> · <a href="${ROOT}pages/visibilite.html">Visibilité</a></p>
       </div>
       <div class="muted">
         <p>${esc(SITE.ville)}</p>

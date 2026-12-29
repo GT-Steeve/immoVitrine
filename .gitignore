@@ -1,2 +1,19 @@
+# Notes et photos locales (non publiées)
 idea/
 support/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
+
+# Outils (vérification du site, tests)
+node_modules/
+*.log
+
+# Secrets
+.env
+.env.*

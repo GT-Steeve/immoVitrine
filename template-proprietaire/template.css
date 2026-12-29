@@ -1,0 +1,94 @@
+/* Template « mini-site propriétaire » proposé par Maison Clé — indépendant du site.
+ * Couleurs et polices : config.js (AGENCE). Ces valeurs ne sont que les valeurs par défaut. */
+:root {
+  --bg: #fbf7f2;
+  --ink: #2a2320;
+  --muted: #6d625c;
+  --brand: #8a4b2f;
+  --accent: #d9a441;
+  --line: color-mix(in srgb, var(--bg) 72%, #b39c86);
+  --radius: 18px;
+  --ombre: 0 18px 40px -22px color-mix(in srgb, var(--brand) 55%, transparent);
+  --font-titres: "DM Serif Display";
+  --font-texte: "DM Sans";
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-texte), system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--font-titres), Georgia, serif; font-weight: 400; line-height: 1.12; margin: 0 0 0.5em; }
+h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+p { margin: 0 0 1em; }
+.conteneur { width: min(1140px, 100% - 2.5rem); margin-inline: auto; }
+.section { padding: 5rem 0; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.8rem 1.5rem; border-radius: 99px; border: 1.5px solid var(--brand); background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; transition: transform 0.2s, background 0.2s, color 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-petit { padding: 0.5rem 1.1rem; font-size: 0.92rem; }
+.btn-bloc { width: 100%; margin-top: auto; }
+.btn-contour { background: transparent; color: var(--brand); }
+.btn-contour:hover { background: var(--brand); color: #fff; }
+
+/* ===== En-tête : transparent sur la photo, plein au défilement ===== */
+.entete { position: fixed; inset: 0 0 auto; z-index: 20; color: #fff; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.entete.is-plein { background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+.entete-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 68px; }
+.marque { font-family: var(--font-titres), serif; font-size: 1.45rem; text-decoration: none; color: inherit; white-space: nowrap; }
+.marque-logo { max-height: 40px; width: auto; }
+.menu { display: flex; align-items: center; gap: 1.5rem; }
+.menu a:not(.btn) { color: inherit; text-decoration: none; font-weight: 500; white-space: nowrap; }
+.entete:not(.is-plein) .menu .btn { background: #fff; border-color: #fff; color: var(--brand); }
+@media (max-width: 640px) { .menu a:not(.btn) { display: none; } }
+
+/* ===== Accueil ===== */
+.accueil { position: relative; min-height: min(88vh, 760px); display: flex; align-items: flex-end; color: #fff; overflow: hidden; }
+.accueil-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.accueil-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.62) 100%); }
+.accueil-texte { position: relative; padding: 7rem 0 4.5rem; }
+.accueil h1 { max-width: 760px; font-size: clamp(2.2rem, 5.5vw, 4rem); }
+.accueil .btn { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+
+/* ===== Les pièces ===== */
+.section-tete { max-width: 640px; margin-bottom: 2.5rem; }
+.section-tete p { color: var(--muted); font-size: 1.08rem; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.6rem; }
+.piece { display: flex; flex-direction: column; background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--ombre); transition: transform 0.3s; }
+.piece:hover { transform: translateY(-4px); }
+.piece-photo { aspect-ratio: 4 / 3; overflow: hidden; }
+.piece-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+.piece:hover .piece-photo img { transform: scale(1.05); }
+.piece-corps { display: flex; flex-direction: column; flex: 1; padding: 1.3rem 1.4rem 1.4rem; }
+.piece h3 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+.piece-corps p { color: var(--muted); font-size: 0.95rem; flex: 1; }
+.piece .atouts { margin-bottom: 0; }
+
+/* Réservation, sous les pièces */
+.resa { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.2rem 2rem; margin-top: 2.5rem; padding: 1.6rem 2rem; background: #fff; border-radius: var(--radius); box-shadow: var(--ombre); }
+.resa h3 { font-size: 1.7rem; margin: 0; }
+.resa p { margin: 0; }
+.resa-ville { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; font-weight: 700; color: var(--brand); }
+.resa-infos { color: var(--muted); }
+.resa-action { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.4rem; }
+.resa-prix { color: var(--muted); }
+.resa-prix strong { font-size: 1.6rem; color: var(--ink); }
+@media (max-width: 560px) { .resa { padding: 1.4rem; } .resa-action, .resa-action .btn { width: 100%; } }
+.atouts { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0 0 1.3rem; }
+.atouts li { padding: 0.25rem 0.7rem; border-radius: 99px; background: color-mix(in srgb, var(--accent) 18%, white); font-size: 0.85rem; }
+
+/* ===== Réserver en direct ===== */
+.direct { padding: 5rem 0; background: var(--brand); color: #fff; }
+.arguments { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.4rem; margin-top: 2rem; }
+.argument { padding: 1.6rem; border-radius: var(--radius); background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); }
+.argument span { font-size: 1.8rem; }
+.argument h3 { font-size: 1.4rem; margin: 0.6rem 0 0.3rem; }
+.argument p { margin: 0; opacity: 0.85; }
+
+/* ===== Contact ===== */
+.contact { text-align: center; }
+.contact p { color: var(--muted); }
+.contact-boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+.pied { padding: 1.6rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

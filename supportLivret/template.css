@@ -1,0 +1,95 @@
+/* Template « livret d'accueil » proposé par Maison Clé — indépendant du site.
+ * Couleurs et polices : config.js (AGENCE). Ces valeurs ne sont que les valeurs par défaut. */
+:root {
+  --bg: #f6f4ee;
+  --ink: #23292a;
+  --muted: #646c69;
+  --brand: #3d5a4a;
+  --accent: #c8963e;
+  --carte: #ffffff;
+  --line: color-mix(in srgb, var(--bg) 72%, #a89f88);
+  --radius: 16px;
+  --font-titres: "Fraunces";
+  --font-texte: "Inter";
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-texte), system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+h1, h2 { font-family: var(--font-titres), Georgia, serif; font-weight: 600; line-height: 1.15; margin: 0 0 0.6em; }
+h2 { font-size: 1.45rem; display: flex; align-items: center; gap: 0.55rem; }
+p { margin: 0 0 1em; }
+
+/* ===== Couverture ===== */
+.couverture { position: relative; min-height: min(62vh, 520px); display: flex; align-items: flex-end; color: #fff; overflow: hidden; }
+.couverture-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.couverture-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.05) 35%, color-mix(in srgb, var(--brand) 88%, black) 100%); }
+.couverture-texte { position: relative; width: min(760px, 100% - 2.5rem); margin: 0 auto; padding: 2rem 0 2.4rem; }
+.marque { margin: 0 0 2.5rem; font-family: var(--font-titres), serif; font-size: 1.05rem; font-weight: 600; opacity: 0.95; }
+.marque-logo { max-height: 40px; width: auto; }
+.surtitre { margin: 0 0 0.4rem; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.78rem; font-weight: 600; color: color-mix(in srgb, var(--accent) 60%, white); }
+.couverture h1 { font-size: clamp(2.1rem, 7vw, 3.4rem); margin: 0; }
+.ville { margin: 0.3rem 0 0; opacity: 0.9; }
+
+/* ===== Sommaire : reste en haut de l'écran ===== */
+.sommaire { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.sommaire-defile { display: flex; gap: 0.4rem; width: min(760px, 100%); margin: 0 auto; padding: 0.65rem 1.25rem; overflow-x: auto; scrollbar-width: none; }
+.sommaire-defile::-webkit-scrollbar { display: none; }
+.sommaire a { flex: none; padding: 0.4rem 0.9rem; border-radius: 99px; border: 1px solid var(--line); background: var(--carte); color: var(--ink); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+.sommaire a:hover { border-color: var(--brand); }
+.sommaire a.is-actif { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* ===== Contenu ===== */
+.page { width: min(760px, 100% - 2.5rem); margin: 0 auto; padding: 2rem 0 4rem; }
+.bienvenue { margin-bottom: 2rem; }
+.horaires { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.horaires div, .wifi { background: var(--carte); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; }
+.horaires span, .wifi span { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.horaires strong { font-family: var(--font-titres), serif; font-size: 1.3rem; color: var(--brand); }
+.bloc { padding: 2rem 0; border-top: 1px solid var(--line); }
+
+.etapes { list-style: none; counter-reset: etape; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.etapes li { counter-increment: etape; position: relative; padding: 0.9rem 1.1rem 0.9rem 3.3rem; background: var(--carte); border: 1px solid var(--line); border-radius: var(--radius); }
+.etapes li::before { content: counter(etape); position: absolute; left: 1rem; top: 0.9rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--brand); color: #fff; font-size: 0.85rem; font-weight: 700; }
+
+.wifi { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.2rem; align-items: end; }
+.wifi strong { font-size: 1.1rem; word-break: break-all; }
+.mdp { font-family: ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0.02em; }
+.copier { grid-column: 1 / -1; justify-self: start; padding: 0.6rem 1.1rem; border-radius: 99px; border: 1.5px solid var(--brand); background: none; color: var(--brand); font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.copier:hover { background: var(--brand); color: #fff; }
+
+.questions { display: grid; gap: 0.6rem; }
+.questions details { background: var(--carte); border: 1px solid var(--line); border-radius: var(--radius); }
+.questions summary { list-style: none; cursor: pointer; padding: 0.95rem 1.2rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: "+"; font-size: 1.3rem; font-weight: 400; color: var(--brand); transition: transform 0.2s; }
+.questions details[open] summary::after { transform: rotate(45deg); }
+.questions details p { margin: 0; padding: 0 1.2rem 1.1rem; color: var(--muted); }
+
+.regles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem; }
+.regles li { padding: 0.8rem 1rem; background: var(--carte); border: 1px solid var(--line); border-radius: 12px; }
+.regles li::before { content: "◆"; color: var(--accent); font-size: 0.65rem; margin-right: 0.6rem; vertical-align: 0.15em; }
+
+.adresses { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.adresses li { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1.1rem; background: var(--carte); border: 1px solid var(--line); border-radius: var(--radius); }
+.adresse-icone { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 16%, white); font-size: 1.25rem; }
+.adresses strong { display: block; line-height: 1.3; }
+.adresses div span { color: var(--muted); font-size: 0.92rem; }
+
+.urgences { list-style: none; margin: 0; padding: 0; background: var(--carte); border: 1px solid var(--line); border-radius: var(--radius); }
+.urgences li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 1.2rem; }
+.urgences li + li { border-top: 1px solid var(--line); }
+.urgences a { font-weight: 700; color: var(--brand); text-decoration: none; white-space: nowrap; }
+
+.contact { margin-top: 1rem; padding: 2rem 1.5rem; border-radius: var(--radius); background: var(--brand); color: #fff; text-align: center; }
+.contact-boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.75rem 1.3rem; border-radius: 99px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; border: 1.5px solid var(--accent); }
+.btn-clair { background: transparent; border-color: rgba(255, 255, 255, 0.7); }
+.btn:hover { filter: brightness(1.08); }
+.bon-sejour { margin: 1.4rem 0 0; font-family: var(--font-titres), serif; font-size: 1.4rem; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 480px) { .wifi, .horaires { grid-template-columns: 1fr; } }
+@media print { .sommaire, .copier, .contact-boutons { display: none; } .couverture { min-height: 260px; } .bloc { break-inside: avoid; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

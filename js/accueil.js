@@ -7,6 +7,12 @@ const SERVICES = [
   { icon: "📈", titre: "Tarification optimisée", texte: "Prix ajustés selon la saison et la demande." },
   { icon: "📸", titre: "Photos & plan 3D", texte: "Une mise en valeur professionnelle de votre bien." },
   { icon: "💬", titre: "Relation voyageurs", texte: "Réponses rapides, avis soignés, assistance pendant le séjour." },
+  {
+    icon: "🌐",
+    titre: "Visibilité en ligne",
+    texte: "Propriétaires, gagnez en visibilité pour mieux remplir votre bien : mini-site, livret d’accueil ou affiche QR à vos couleurs.",
+    lien: "pages/visibilite.html",
+  },
 ];
 
 // --- Hero
@@ -19,7 +25,22 @@ document.getElementById("services-list").innerHTML = SERVICES.map(
       <span class="service-icon" aria-hidden="true">${s.icon}</span>
       <h3>${esc(s.titre)}</h3>
       <p class="muted">${esc(s.texte)}</p>
+      ${s.lien ? `<a class="service-lien" href="${s.lien}">Découvrir →</a>` : ""}
     </div>`
+).join("");
+
+// --- Templates : une mini-carte par template, vers sa démo
+document.getElementById("templates-mini").innerHTML = TEMPLATES
+  .filter((t) => !t.masque)
+  .sort((a, b) => TEMPLATE_CATEGORIES.indexOf(a.categorie) - TEMPLATE_CATEGORIES.indexOf(b.categorie))
+  .map(
+  (t) => `
+    <a class="template-mini" href="pages/${t.page}">
+      <span class="template-mini-vignette"><img src="${esc(asset(t.vignette))}" alt="" loading="lazy"></span>
+      <span class="template-mini-cat">${esc(t.categorie)}</span>
+      <strong>${esc(t.nom)}</strong>
+      <span class="template-mini-demo">Voir la démo →</span>
+    </a>`
 ).join("");
 
 // --- Avant / après en vedette : premier travail du premier logement
