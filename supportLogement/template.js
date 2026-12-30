@@ -6,11 +6,10 @@ function esc(s) {
 }
 const pluriel = (n, un, plusieurs = un + "s") => (n > 1 ? plusieurs : un);
 
-const ICONES_ACCES = { train: "🚆", metro: "🚇", bus: "🚌", voiture: "🚗", avion: "✈️", pied: "🚶", parking: "🅿️" };
-const ICONES_ALENTOURS = {
-  restaurant: "🍽️", cafe: "☕", marche: "🧺", commerces: "🛍️", supermarche: "🛒", boulangerie: "🥖",
-  parc: "🌳", culture: "🏛️", sport: "🏃", sante: "💊", plage: "🏖️",
-};
+// Accès et alentours : une image par type (lieux/<type>.svg) ; type inconnu : lieu.svg
+const TYPES_LIEUX = ["train", "metro", "bus", "voiture", "avion", "pied", "parking", "restaurant", "cafe", "marche", "commerces",
+  "supermarche", "boulangerie", "parc", "culture", "sport", "sante", "plage"];
+const imageLieu = (type) => `<img class="acces-image" src="${`lieux/${TYPES_LIEUX.includes(type) ? type : "lieu"}.svg`}" alt="">`;
 
 const A = AGENCE;
 const L = LOGEMENT;
@@ -62,11 +61,11 @@ const carte = L.position
 
 const photos = L.photos || [];
 const visibles = photos.slice(0, photos.length >= 5 ? 5 : Math.min(3, photos.length));
-const liste = (items, icones) =>
+const liste = (items) =>
   items
     .map(
       (a) => `<li>
-        <span class="acces-icon" aria-hidden="true">${icones[a.type] || "📍"}</span>
+        ${imageLieu(a.type)}
         <div><strong>${esc(a.titre)}</strong><span>${esc(a.detail)}</span></div>
       </li>`
     )
@@ -151,10 +150,10 @@ main.innerHTML = `
               }
               <div>
                 <p class="map-note">📍 ${esc(L.quartier)}, ${esc(L.ville)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>
-                ${L.acces?.length ? `<h3 class="acces-titre">Se rendre au logement</h3><ul class="acces-list">${liste(L.acces, ICONES_ACCES)}</ul>` : ""}
+                ${L.acces?.length ? `<h3 class="acces-titre">Se rendre au logement</h3><ul class="acces-list">${liste(L.acces)}</ul>` : ""}
               </div>
             </div>
-            ${L.alentours?.length ? `<h3 class="acces-titre alentours-titre">À proximité</h3><ul class="alentours">${liste(L.alentours, ICONES_ALENTOURS)}</ul>` : ""}
+            ${L.alentours?.length ? `<h3 class="acces-titre alentours-titre">À proximité</h3><ul class="alentours">${liste(L.alentours)}</ul>` : ""}
           </div>
         </section>`
       : ""

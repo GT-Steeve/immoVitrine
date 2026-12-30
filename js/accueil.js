@@ -26,15 +26,7 @@ if (photoAccueil) document.querySelector(".hero-bg").src = asset(photoAccueil);
 
 // --- Services
 // (data-edit / data-edit-photo : repères de l'éditeur visuel de l'administration, sans effet sur le site)
-document.getElementById("services-list").innerHTML = SERVICES.map(
-  (s, i) => `
-    <div class="service">
-      <span class="service-icon" aria-hidden="true" data-edit="accueil.services.liste.${i}.icone">${esc(s.icone || "")}</span>
-      <h3 data-edit="accueil.services.liste.${i}.titre">${esc(s.titre)}</h3>
-      <p class="muted" data-edit="accueil.services.liste.${i}.texte">${esc(s.texte)}</p>
-      ${s.lien ? `<a class="service-lien" href="${esc(s.lien)}">Découvrir →</a>` : ""}
-    </div>`
-).join("");
+document.getElementById("services-list").innerHTML = SERVICES.map(carteService).join("");
 
 // --- Templates : une mini-carte par template, vers sa démo
 document.getElementById("templates-mini").innerHTML = TEMPLATES

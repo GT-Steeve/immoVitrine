@@ -50,18 +50,7 @@
 
   // Services
   const services = document.getElementById("services-list");
-  if (services)
-    services.innerHTML = (ACCUEIL.services?.liste || [])
-      .map(
-        (s, i) => `
-    <div class="service">
-      <span class="service-icon" aria-hidden="true" data-edit="accueil.services.liste.${i}.icone">${esc(s.icone || "")}</span>
-      <h3 data-edit="accueil.services.liste.${i}.titre">${esc(s.titre)}</h3>
-      <p class="muted" data-edit="accueil.services.liste.${i}.texte">${esc(s.texte)}</p>
-      ${s.lien ? `<a class="service-lien" href="${esc(asset(s.lien))}">Découvrir →</a>` : ""}
-    </div>`
-      )
-      .join("");
+  if (services) services.innerHTML = (ACCUEIL.services?.liste || []).map(carteService).join("");
 
   // Propriétaires : points forts et chiffres de l'accueil
   const proprio = ACCUEIL.proprietaires || {};

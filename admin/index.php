@@ -90,12 +90,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 message("L'adresse e-mail n'est pas valide.", 'erreur');
                 rediriger('index.php?p=site');
             }
-            foreach (['nom', 'slogan', 'description', 'telephone', 'ville'] as $k) {
+            foreach (['description', 'telephone', 'ville'] as $k) { // nom et slogan : au crayon, en bas de page
                 $c['site'][$k] = trim((string) ($_POST[$k] ?? ''));
             }
             $c['site']['email'] = $email;
+            // Logo et faces de la carte : nouvelle image, ou retour à l'origine (case cochée)
+            $carte = $c['site']['carte'] ?? [];
+            foreach (['logo' => 'Logo', 'recto' => 'Recto de la carte', 'verso' => 'Verso de la carte'] as $k => $libelle) {
+                $envoi = $_FILES[$k] ?? ['error' => UPLOAD_ERR_NO_FILE];
+                $image = false; // false : inchangée, null : origine
+                if ($envoi['error'] !== UPLOAD_ERR_NO_FILE) {
+                    try {
+                        $image = enregistrer_photo($envoi, $k === 'logo', $k === 'logo' ? LOGO_COTE_MAX : CARTE_COTE_MAX);
+                    } catch (RuntimeException $e) {
+                        message($libelle . ' non enregistré : ' . $e->getMessage() . '.', 'erreur');
+                    }
+                } elseif (isset($_POST['origine_' . $k])) {
+                    $image = null;
+                }
+                if ($image === false) {
+                    continue;
+                }
+                if ($k === 'logo') {
+                    $c['site']['logo'] = $image;
+                } else {
+                    $carte[$k] = $image;
+                }
+            }
+            $c['site']['carte'] = array_filter($carte);
+            $c['site'] = array_filter($c['site'], fn ($v) => $v !== null && $v !== []); // pas de clé vide pour les images d'origine
             enregistrer_contenu($c, 'infos du site');
-            message('Infos du site enregistrées.');
+            message('Coordonnées enregistrées : les changements sont en ligne.');
             rediriger('index.php?p=site');
 
         case 'enregistrer_accueil':
@@ -207,7 +232,7 @@ function enregistrer_logement(array $c): array
                 'type' => isset($types[$type]) ? $type : array_key_first($types),
                 'titre' => trim((string) $titre),
                 'detail' => trim((string) ($_POST[$liste . '_detail'][$k] ?? '')),
-            ];
+            ] + image_tuile($_POST[$liste . '_image'][$k] ?? '');
         }
     }
 
@@ -248,7 +273,7 @@ function lire_formulaire_accueil(array $a): array
         if (trim((string) $titre) === '') {
             continue;
         }
-        $service = ['icone' => mb_substr(trim((string) ($_POST['service_icone'][$k] ?? '')), 0, 12), 'titre' => trim((string) $titre), 'texte' => trim((string) ($_POST['service_texte'][$k] ?? ''))];
+        $service = ['icone' => mb_substr(trim((string) ($_POST['service_icone'][$k] ?? '')), 0, 12), 'titre' => trim((string) $titre), 'texte' => trim((string) ($_POST['service_texte'][$k] ?? ''))] + image_tuile($_POST['service_image'][$k] ?? '');
         $lien = trim((string) ($_POST['service_lien'][$k] ?? ''));
         if ($lien !== '' && preg_match('#^(https://|pages/[\w./?=&-]+$|\#[\w-]+$)#', $lien)) {
             $service['lien'] = $lien;
@@ -277,6 +302,28 @@ function raison_sauvegarde(string $f): string
     return str_replace('-', ' ', preg_replace('/^[\d_-]{19}_?|\.json$/', '', $f)) ?: '—';
 }
 
+/* ======================= Coordonnées : logo et carte de visite ======================= */
+/** Champ image : aperçu actuel, « Remplacer… » et, si une image a été envoyée, une case pour revenir à l'origine. */
+function choix_image(string $nom, string $titre, string $aide, ?string $envoyee, string $apercu): string
+{
+    return '<div class="choix-image choix-' . $nom . '"><div class="choix-image-apercu" data-apercu-de="' . $nom . '">' . $apercu . '</div>'
+        . '<label>' . h($titre) . ' <small>' . h($aide) . '</small><input type="file" name="' . $nom . '" accept="image/jpeg,image/png,image/webp" data-apercu-image="' . $nom . '"></label>'
+        . ($envoyee ? '<label class="choix-image-origine"><input type="checkbox" name="origine_' . $nom . '"> Revenir à ' . ($nom === 'logo' ? 'l\'image' : 'la face') . ' d\'origine</label>' : '')
+        . '</div>';
+}
+
+/** Aperçu d'une face : l'image envoyée, sinon la carte que le site compose (même contenu que carteVisiteSecours() dans js/main.js). */
+function face_carte(array $s, string $face): string
+{
+    if (!empty($s['carte'][$face])) {
+        return '<img src="' . h(apercu($s['carte'][$face])) . '" alt="' . ucfirst($face) . ' actuel">';
+    }
+    $logo = '<img src="' . h(apercu($s['logo'] ?? 'img/logo.png')) . '" alt="' . h($s['nom']) . '">';
+    return '<div class="face face-' . $face . '">' . $logo . ($face === 'recto'
+        ? '<span class="face-slogan">' . h($s['slogan']) . '</span>'
+        : '<i></i><span>' . h($s['telephone']) . '</span><span>' . h($s['email']) . '</span><span>' . h($s['ville']) . '</span>') . '</div>';
+}
+
 /* ======================= Mise en page ======================= */
 function haut(string $titre, string $actif = '', bool $large = false): void
 {
@@ -284,6 +331,7 @@ function haut(string $titre, string $actif = '', bool $large = false): void
         ? '<nav class="menu" aria-label="Administration">'
             . lien_menu('index.php?p=pages', 'Pages du site', $actif === 'pages')
             . lien_menu('index.php', 'Logements', $actif === 'logements')
+            . lien_menu('index.php?p=site', 'Coordonnées', $actif === 'site')
             . lien_menu('index.php?p=sauvegardes', 'Sauvegardes', $actif === 'sauvegardes')
             . '<form method="post" class="menu-sortie">' . champ_jeton() . '<button name="action" value="deconnexion">Déconnexion</button></form>'
             . '</nav>'
@@ -412,6 +460,7 @@ if ($page === 'logement') {
             }
             echo '</select><input name="' . $liste . '_titre[]" value="' . h($e['titre']) . '" placeholder="Titre" aria-label="Titre">'
                 . '<input name="' . $liste . '_detail[]" value="' . h($e['detail']) . '" placeholder="Détail (ex. 5 min à pied)" aria-label="Détail">'
+                . '<input type="hidden" name="' . $liste . '_image[]" value="' . h($e['image'] ?? '') . '">'
                 . '<button type="button" class="retirer-ligne" data-retirer-ligne title="Retirer" aria-label="Retirer la ligne">✕</button></div>';
         }
         echo '</div><button type="button" class="btn btn-petit btn-contour" data-ajouter-ligne>+ Ajouter une ligne</button></fieldset>';
@@ -434,14 +483,21 @@ if ($page === 'logement') {
 
 if ($page === 'site') {
     $s = $c['site'];
-    haut('Infos du site', 'site');
-    echo '<h1>Infos du site</h1><form method="post" class="formulaire">' . champ_jeton() . '<fieldset class="carte"><legend>Coordonnées et présentation</legend><div class="grille-2">'
-        . '<label>Nom<input name="nom" value="' . h($s['nom']) . '" required></label>'
-        . '<label>Slogan<input name="slogan" value="' . h($s['slogan']) . '"></label>'
+    haut('Coordonnées', 'site');
+    echo '<h1>Coordonnées</h1><p class="aide">Ces informations se mettent à jour partout sur le site : bas de page, carte de visite et boutons de contact.</p>'
+        . '<form method="post" enctype="multipart/form-data" class="formulaire">' . champ_jeton() . '<fieldset class="carte"><legend>Présentation</legend>'
+        . choix_image('logo', 'Logo et nom', 'Une seule image avec le symbole et le nom, utilisée dans l\'en-tête, le bas de page et la carte. PNG transparent conseillé, 1200 px de large.', $s['logo'] ?? null,
+            '<img src="' . h(apercu($s['logo'] ?? 'img/logo.png')) . '" alt="Logo actuel">')
+        . '<p class="aide">Le nom et le slogan écrits en texte (onglet du navigateur, bas de page) se modifient au crayon ✎ en bas de n\'importe quelle page du site.</p>'
+        . '<label>Description <small>phrase d\'introduction de l\'accueil</small><textarea name="description" rows="4">' . h($s['description']) . '</textarea></label></fieldset>'
+        . '<fieldset class="carte"><legend>Contact</legend><div class="grille-2">'
         . '<label>Téléphone<input name="telephone" value="' . h($s['telephone']) . '" inputmode="tel"></label>'
         . '<label>E-mail<input type="email" name="email" value="' . h($s['email']) . '" required></label>'
-        . '<label>Zone<input name="ville" value="' . h($s['ville']) . '"></label></div>'
-        . '<label>Description <small>présentation dans le pied de page et les aperçus</small><textarea name="description" rows="4">' . h($s['description']) . '</textarea></label>'
+        . '<label>Zone<input name="ville" value="' . h($s['ville']) . '"></label></div></fieldset>'
+        . '<fieldset class="carte"><legend>Carte</legend><p class="aide">Carte de visite du bas de page. Sans image envoyée, elle se compose toute seule avec le logo et les coordonnées ci-dessus. Format conseillé : 1700 × 1100 px (85 × 55 mm).</p><div class="faces">'
+        . choix_image('recto', 'Recto', 'Face visible en premier.', $s['carte']['recto'] ?? null, face_carte($s, 'recto'))
+        . choix_image('verso', 'Verso', 'Face visible après retournement.', $s['carte']['verso'] ?? null, face_carte($s, 'verso'))
+        . '</div>'
         . '</fieldset><div class="barre-enregistrer"><button class="btn" name="action" value="enregistrer_site">Enregistrer</button></div></form>';
     bas();
     exit;
@@ -449,7 +505,7 @@ if ($page === 'site') {
 
 if ($page === 'pages') {
     haut('Pages du site', 'pages');
-    echo '<h1>Pages du site</h1><p class="aide">Ouvrez une page : chaque texte et chaque photo modifiable porte un crayon ✎. Le pied de page (nom, slogan, ville, téléphone, e-mail) se modifie depuis n\'importe quelle page. Pour ajouter un logement, changer l\'ordre des cartes ou les accès, utilisez « Logements ».</p><ul class="pages">';
+    echo '<h1>Pages du site</h1><p class="aide">Ouvrez une page : chaque texte modifiable porte un crayon ✎, chaque image une icône « image ». Le pied de page (nom, slogan, ville, téléphone, e-mail) se modifie depuis n\'importe quelle page. Pour ajouter un logement, changer l\'ordre des cartes ou les accès, utilisez « Logements ».</p><ul class="pages">';
     foreach (pages_du_site($c) as $cle => [$libelle]) {
         $l = str_starts_with($cle, 'logement:') ? $c['logements'][index_logement($c, substr($cle, 9))] : null;
         $photo = $l ? ($l['photos'][0] ?? '') : ($c['logements'][0]['photos'][0] ?? '');
@@ -499,7 +555,7 @@ if ($page === 'accueil') {
     $a = $c['accueil'] ?? [];
     haut("Textes de l'accueil", 'accueil');
     echo '<div class="titre-page"><h1>Textes de l\'accueil</h1><a class="btn btn-contour" href="../index.html" target="_blank" rel="noopener">Voir l\'accueil ↗</a></div>'
-        . '<p class="aide">Mise en forme : **mot** pour écrire en gras ; un retour à la ligne est conservé. Le petit texte au-dessus du grand titre et la phrase d\'introduction viennent des <a href="index.php?p=site">Infos du site</a> (zone et description).</p>'
+        . '<p class="aide">Mise en forme : **mot** pour écrire en gras ; un retour à la ligne est conservé. Le petit texte au-dessus du grand titre et la phrase d\'introduction viennent des <a href="index.php?p=site">Coordonnées</a> (zone et description).</p>'
         . '<form method="post" class="formulaire">' . champ_jeton();
     foreach (SECTIONS_ACCUEIL as $section => [$titre, $champs]) {
         echo '<fieldset class="carte"><legend>' . h($titre) . '</legend>';
@@ -509,12 +565,13 @@ if ($page === 'accueil') {
             echo '<label>' . h($libelle) . ($type === 'zone' ? '<textarea name="' . $nom . '" rows="3">' . $val . '</textarea>' : '<input name="' . $nom . '" value="' . $val . '">') . '</label>';
         }
         if ($section === 'services') {
-            echo '<p class="aide">Une ligne par service (icône : un emoji). Lien facultatif : pages/visibilite.html, #contact ou https://… — une ligne sans titre est ignorée.</p><div class="lignes" data-lignes>';
+            echo '<p class="aide">Une ligne par service (l’icône choisit le dessin de la tuile : 🔑 clés, 🧺 ménage, 🛠️ travaux, 📈 tarifs, 📸 photos, 💬 messages, 🌐 visibilité ; autre : maison). Lien facultatif : pages/visibilite.html, #contact ou https://… — une ligne sans titre est ignorée.</p><div class="lignes" data-lignes>';
             foreach (array_merge($a['services']['liste'] ?? [], [['icone' => '', 'titre' => '', 'texte' => '']]) as $sv) {
                 echo '<div class="ligne ligne-service"><input name="service_icone[]" value="' . h($sv['icone'] ?? '') . '" placeholder="🔑" aria-label="Icône" maxlength="16">'
                     . '<input name="service_titre[]" value="' . h($sv['titre']) . '" placeholder="Titre" aria-label="Titre">'
                     . '<input name="service_texte[]" value="' . h($sv['texte']) . '" placeholder="Texte" aria-label="Texte">'
                     . '<input name="service_lien[]" value="' . h($sv['lien'] ?? '') . '" placeholder="Lien (facultatif)" aria-label="Lien">'
+                    . '<input type="hidden" name="service_image[]" value="' . h($sv['image'] ?? '') . '">'
                     . '<button type="button" class="retirer-ligne" data-retirer-ligne aria-label="Retirer la ligne">✕</button></div>';
             }
             echo '</div><button type="button" class="btn btn-petit btn-contour" data-ajouter-ligne>+ Ajouter un service</button>';

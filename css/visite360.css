@@ -1,0 +1,56 @@
+/* Visite 360° (pages/visite360.html) */
+.v360-page { padding-top: 0; }
+.v360-vue { position: relative; height: min(72vh, 680px); min-height: 420px; overflow: hidden; border-radius: var(--radius); background: #14241f; color: #fff; box-shadow: var(--shadow); user-select: none; -webkit-user-select: none; }
+.v360-vue canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; } /* sur mobile : glisser de côté regarde, glisser vers le haut fait défiler la page */
+.v360-vue canvas:active { cursor: grabbing; }
+.v360-vue canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.v360-vue.est-plein { position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; min-height: 0; border-radius: 0; }
+.v360-vue.est-plein canvas { touch-action: none; }
+html:has(.v360-vue.est-plein) { overflow: hidden; }
+
+.v360-piece { position: absolute; top: calc(env(safe-area-inset-top) + 1rem); left: calc(env(safe-area-inset-left) + 1rem); margin: 0; padding: 0.45rem 1rem; border-radius: 999px; background: rgba(20, 36, 31, 0.78); font-weight: 600; pointer-events: none; }
+
+/* Flèches posées dans la photo */
+.v360-fleches { position: absolute; inset: 0; overflow: hidden; pointer-events: none; transition: opacity 0.2s; }
+.v360-vue.est-en-route .v360-fleches { opacity: 0; }
+.v360-vue.est-en-route .v360-fleche { pointer-events: none; }
+.v360-fleche { position: absolute; top: 0; left: 0; display: grid; justify-items: center; gap: 0.35rem; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; pointer-events: auto; }
+.v360-fleche-rond { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--brand); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); transition: transform 0.2s, background 0.2s; }
+.v360-fleche:hover .v360-fleche-rond { transform: scale(1.1); background: var(--accent); }
+.v360-fleche:focus-visible { outline: none; }
+.v360-fleche:focus-visible .v360-fleche-rond { outline: 3px solid var(--accent); outline-offset: 3px; }
+.v360-fleche-nom { padding: 0.15rem 0.7rem; border-radius: 999px; background: rgba(20, 36, 31, 0.78); white-space: nowrap; }
+
+/* Mini-plan */
+.v360-plan { position: absolute; left: calc(env(safe-area-inset-left) + 1rem); bottom: calc(env(safe-area-inset-bottom) + 1rem); width: 168px; padding: 0.5rem; border-radius: 12px; background: rgba(20, 36, 31, 0.78); }
+.v360-plan svg { display: block; width: 100%; height: auto; overflow: visible; }
+.v360-plan rect { fill: rgba(255, 255, 255, 0.1); stroke: rgba(255, 255, 255, 0.6); stroke-width: 1; cursor: pointer; transition: fill 0.2s; }
+.v360-plan rect:hover { fill: rgba(255, 255, 255, 0.25); }
+.v360-plan rect.est-ici { fill: rgba(201, 162, 94, 0.4); }
+.v360-plan text { fill: #fff; font-size: 7px; font-weight: 600; text-anchor: middle; pointer-events: none; }
+.v360-plan .v360-cone { fill: var(--accent); opacity: 0.75; pointer-events: none; }
+.v360-plan circle { fill: var(--accent); stroke: #fff; stroke-width: 1; pointer-events: none; }
+
+/* Zoom et plein écran */
+.v360-outils { position: absolute; right: calc(env(safe-area-inset-right) + 1rem); bottom: calc(env(safe-area-inset-bottom) + 1rem); display: grid; gap: 0.5rem; }
+.v360-outils button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(20, 36, 31, 0.78); color: #fff; cursor: pointer; }
+.v360-outils button:hover { background: var(--brand); }
+.v360-outils button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.v360-etat { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(30rem, 88%); margin: 0; padding: 0.7rem 1.2rem; border-radius: 12px; background: rgba(20, 36, 31, 0.88); text-align: center; pointer-events: none; }
+.v360-etat:empty { display: none; }
+.v360-vue.est-en-panne > :not(.v360-etat) { display: none; }
+.v360-etat code { user-select: text; -webkit-user-select: text; }
+.v360-vue.est-en-panne .v360-etat { pointer-events: auto; }
+
+.v360-pieces { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.2rem 0 1rem; }
+.v360-pieces .btn[aria-current="true"] { background: var(--brand); color: #fff; }
+.v360-credits { margin: 0; }
+
+@media (max-width: 640px) {
+  .v360-vue { height: 70svh; }
+  .v360-plan { width: 132px; }
+  .v360-pieces { gap: 0.5rem; }
+  .v360-pieces .btn { flex: 1 1 40%; }
+}
+@media (max-height: 480px) { .v360-vue.est-plein .v360-plan { width: 120px; } }

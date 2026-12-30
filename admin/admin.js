@@ -40,6 +40,19 @@ document.querySelectorAll("[data-apercu]").forEach((input) => {
   });
 });
 
+// Logo et carte de visite : l'image choisie remplace l'aperçu avant l'envoi
+document.querySelectorAll("[data-apercu-image]").forEach((input) => {
+  const cadre = document.querySelector(`[data-apercu-de="${input.dataset.apercuImage}"]`);
+  const actuel = [...cadre.childNodes];
+  input.addEventListener("change", () => {
+    if (!input.files[0]) return cadre.replaceChildren(...actuel);
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(input.files[0]);
+    img.alt = "Nouvelle image";
+    cadre.replaceChildren(img);
+  });
+});
+
 // Lignes accès / alentours : ajouter (copie de la dernière, vidée) et retirer
 document.querySelectorAll("[data-ajouter-ligne]").forEach((bouton) => {
   const lignes = bouton.previousElementSibling;

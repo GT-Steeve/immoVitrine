@@ -1,6 +1,6 @@
 /*
  * Éditeur visuel de l'administration : affiche une vraie page du site dans un cadre et ajoute un crayon ✎
- * sur chaque texte et chaque photo modifiables. Un texte devient un champ à l'endroit même ; une photo se
+ * sur chaque texte et une icône « image » sur chaque photo modifiables. Un texte devient un champ à l'endroit même ; une photo se
  * remplace, se retire ou s'ajoute depuis une fenêtre. Chaque modification passe par api.php.
  *
  * Les éléments modifiables sont repérés dans les pages du site par :
@@ -8,7 +8,8 @@
  *   data-accueil="section.cle" (textes de l'accueil) et data-site="cle" (infos du site)
  *   data-texte="page.cle"      (textes des pages À propos, Visibilité… : rubrique « pages » du contenu)
  *   data-edit-photo="chemin"   ex. logements.<slug>.photos.2 (« + » : ajouter une photo), site.logo,
- *                              logements.<slug>.travaux.0.avant / .apres (photos du comparateur avant / après)
+ *                              logements.<slug>.travaux.0.avant / .apres (photos du comparateur avant / après),
+ *                              accueil.services.liste.0.image, logements.<slug>.acces.0.image, .alentours.0.image (tuiles)
  */
 (() => {
   const racine = document.querySelector("[data-editeur]");
@@ -66,7 +67,7 @@
   };
 
   const estNombre = (c) => /\.(capacite|chambres|sallesDeBain|surface|prixIndicatif)$/.test(c);
-  const estZone = (c) => /(\.description|^accueil\.hero\.titre|^accueil\.\w+\.texte|^accueil\.services\.liste\.\d+\.texte|^pages\.\w+\.(lead|\w*Texte|(metiers|etapes)\.\d+\.texte))$/.test(c);
+  const estZone = (c) => /(\.description|\.noteCarte|^accueil\.hero\.titre|^accueil\.\w+\.texte|^accueil\.services\.liste\.\d+\.texte|^pages\.\w+\.(lead|\w*Texte|(metiers|etapes)\.\d+\.texte))$/.test(c);
   const estRetirable = (c) =>
     /\.(equipements|points)\.\d+$/.test(c) || /^accueil\.services\.liste\.\d+\.titre$/.test(c) || /^accueil\.proprietaires\.chiffres\.\d+\.valeur$/.test(c);
   const libelleRetrait = (c) =>
@@ -78,6 +79,9 @@
     cadre.contentWindow.location.reload();
   };
 
+  // Icône « image » des boutons qui changent une photo (le stylo ✎ reste celui des textes)
+  const ICONE_IMAGE = '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5.5 3.5 3.5 3-3L21 18"/></svg>';
+
   /* ----- Style ajouté dans la page affichée ----- */
   const STYLE = `
     .mc-modifiable { outline: 1px dashed transparent; outline-offset: 3px; transition: outline-color .15s; }
@@ -86,8 +90,11 @@
       vertical-align: middle; border: 2px solid #fff; border-radius: 50%; background: #c8a15a; color: #1e3d34; cursor: pointer;
       font: 700 14px/1 system-ui, sans-serif; letter-spacing: 0; text-transform: none; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
     .mc-crayon:hover, .mc-photo:hover { background: #1e3d34; color: #fff; }
-    .mc-photo { position: absolute; z-index: 2147483000; width: 38px; height: 38px; margin: 0; font-size: 17px; }
-    .mc-en-edition { position: relative; z-index: 2147482000; grid-column: 1 / -1; }
+    /* Sous les menus qui restent à l'écran (en-tête : 50, barre des chantiers : 40), au-dessus du reste */
+    .mc-photo { position: absolute; z-index: 30; width: 38px; height: 38px; margin: 0; font-size: 17px; }
+    .mc-photo[hidden] { display: none; }
+    .mc-crayon.mc-logo { position: absolute; z-index: 5; margin: 0; }
+    .mc-en-edition { position: relative; z-index: 35; grid-column: 1 / -1; }
     .mc-en-edition::before { content: none !important; }
     .mc-edition { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: min(280px, 80vw); text-align: left; }
     .mc-edition input, .mc-edition textarea { box-sizing: border-box; width: 100%; padding: .2em .4em; border: 2px solid #c8a15a; border-radius: 8px;
@@ -101,11 +108,16 @@
     .mc-actions button:disabled { opacity: .5; cursor: wait; }
     .mc-aide, .mc-erreur { font: 12px/1.3 system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #65706b; }
     .mc-erreur { padding: 4px 8px; border-radius: 6px; background: #fbeceb; color: #a3322a; }
-    /* Avant / après : en mode modification, les étiquettes « Avant » / « Après » deviennent des boutons ✎, à la même place et du même style */
+    /* Texte d'une tuile (accès, à proximité) : pendant la saisie, l'image laisse sa place au champ */
+    li:has(.acces-image):has(.mc-edition) { padding: .8rem 1.1rem; }
+    li:has(.mc-edition) > .acces-image { display: none; }
+    li:has(.mc-edition) > .acces-image + div { flex: 1; min-width: 0; padding: 0; }
+    .acces-image + div .mc-edition { min-width: 0; }
+    /* Avant / après : en mode modification, les étiquettes « Avant » / « Après » deviennent des boutons, à la même place et du même style */
     .mc-crayon.mc-ba { position: absolute; top: 1rem; z-index: 3; width: auto; height: auto; margin: 0; padding: .3rem .85rem; gap: .4em;
       grid-auto-flow: column; border: 0; border-radius: 99px; background: rgba(20, 36, 31, .7); color: #fff; box-shadow: none;
       font-family: inherit; font-size: .8rem; font-weight: 600; line-height: 1.2; letter-spacing: .08em; text-transform: uppercase; }
-    .mc-crayon.mc-ba span { color: #c8a15a; letter-spacing: 0; }
+    .mc-crayon.mc-ba span { display: grid; color: #c8a15a; letter-spacing: 0; }
     .mc-crayon.mc-ba:hover { background: #c8a15a; color: #1e3d34; }
     .mc-crayon.mc-ba:hover span { color: #1e3d34; }
     .mc-ba-avant { left: 1rem; }
@@ -150,16 +162,17 @@
       el.append(b);
     });
 
-    // Logo du site (image ou ◆, en-tête et pied de page) : un crayon juste à côté, trop petit pour un crayon posé dessus
-    doc.querySelectorAll('[data-edit-photo="site.logo"]').forEach((el) => {
+    // Logo du site (en-tête et pied de page) : une icône plus petite, sur son coin haut gauche ; elle reste dans l'en-tête et défile avec lui
+    const logos = [...doc.querySelectorAll('[data-edit-photo="site.logo"]')].map((el) => {
       const b = doc.createElement("button");
       b.type = "button";
-      b.className = "mc-crayon mc-crayon-photo";
-      b.textContent = "✎";
+      b.className = "mc-crayon mc-crayon-photo mc-logo";
+      b.innerHTML = ICONE_IMAGE;
       b.title = "Modifier le logo";
       b.setAttribute("aria-label", b.title);
       b.mcImage = el;
       el.after(b);
+      return b;
     });
 
     // Avant / après : les deux photos sont superposées, d'où un crayon par photo, à la place des étiquettes « Avant » / « Après »
@@ -170,7 +183,7 @@
         const b = doc.createElement("button");
         b.type = "button";
         b.className = `mc-crayon mc-crayon-photo mc-ba mc-ba-${cote}`;
-        b.innerHTML = `<span aria-hidden="true">✎</span>${cote === "avant" ? "Avant" : "Après"}`;
+        b.innerHTML = `<span aria-hidden="true">${ICONE_IMAGE}</span>${cote === "avant" ? "Avant" : "Après"}`;
         b.title = `Modifier la photo ${cote === "avant" ? "avant" : "après"} travaux`;
         b.setAttribute("aria-label", b.title);
         b.mcImage = img;
@@ -178,37 +191,43 @@
       });
     });
 
-    // Photos : un crayon posé sur chaque image, repositionné en continu (carrousel, galerie…)
+    // Photos : une icône à cheval sur le coin haut gauche de chaque image (ou de sa tuile), repositionnée en continu (carrousel, galerie…)
     const calque = doc.createElement("div");
     doc.body.append(calque);
-    const photos = [...doc.querySelectorAll('img[data-edit-photo]:not([data-edit-photo="site.logo"]):not(.ba-img)')].map((img) => {
+    const photos = [...doc.querySelectorAll('[data-edit-photo]:not([data-edit-photo="site.logo"]):not(.ba-img)')].map((img) => {
       const b = doc.createElement("button");
       b.type = "button";
       b.className = "mc-photo";
-      b.textContent = "✎";
-      b.title = "Modifier cette photo";
+      b.innerHTML = ICONE_IMAGE;
+      b.title = /\.image$/.test(img.dataset.editPhoto) ? "Changer l'image de cette tuile" : "Modifier cette photo";
       b.setAttribute("aria-label", b.title);
       b.mcImage = img;
+      b.mcCadre = (/\.image$/.test(img.dataset.editPhoto) && img.closest("li, .service")) || img;
       calque.append(b);
       return b;
     });
     const coupe = (el) => {
-      // L'image est-elle cachée par un parent qui coupe son contenu (carrousel) ?
+      // Le coin haut gauche est-il caché par un parent qui coupe son contenu (carrousel) ?
       const r = el.getBoundingClientRect();
       if (r.width < 24 || r.height < 24) return true;
       for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
         if (!/hidden|auto|scroll|clip/.test(win.getComputedStyle(p).overflowX)) continue;
         const q = p.getBoundingClientRect();
-        if (r.right - 20 < q.left || r.left + 20 > q.right) return true;
+        if (r.left + 20 < q.left || r.left + 20 > q.right) return true;
       }
       return false;
     };
     const placer = () => {
       photos.forEach((b) => {
-        const r = b.mcImage.getBoundingClientRect();
-        b.hidden = coupe(b.mcImage);
-        b.style.top = r.top + win.scrollY + 10 + "px";
-        b.style.left = r.right + win.scrollX - 48 + "px";
+        // Centrée sur le coin (icône de 38 px), sans sortir de l'écran
+        const r = b.mcCadre.getBoundingClientRect();
+        b.hidden = coupe(b.mcCadre);
+        b.style.top = Math.max(4, r.top + win.scrollY - 19) + "px";
+        b.style.left = Math.max(4, r.left + win.scrollX - 19) + "px";
+      });
+      logos.forEach((b) => {
+        b.style.top = b.mcImage.offsetTop - 13 + "px";
+        b.style.left = b.mcImage.offsetLeft - 13 + "px";
       });
     };
     placer();
@@ -319,27 +338,33 @@
     const ajout = chemin.endsWith(".+");
     const logo = chemin === "site.logo";
     const travaux = /\.travaux\.\d+\.(avant|apres)$/.exec(chemin)?.[1]; // « avant » ou « apres » : remplacement seulement
-    const image = img.tagName === "IMG"; // le logo peut être le simple losange ◆
+    const tuile = /\.image$/.test(chemin); // image d'une tuile : sans image envoyée, un dessin d'origine
+    const logoPerso = logo && !!contenu.site?.logo; // sinon : logo d'origine (img/logo.png), qui ne se retire pas
     const base = chemin.replace(/\.[^.]+$/, "");
     const apercu = fenetre.querySelector("img");
-    apercu.hidden = !image;
-    apercu.src = image ? img.currentSrc || img.src : "";
+    apercu.hidden = false;
+    apercu.src = img.currentSrc || img.src || img.ownerDocument.defaultView.getComputedStyle(img).backgroundImage.replace(/^url\("?|"?\)$/g, "");
     apercu.classList.toggle("est-logo", logo);
     fenetre.querySelector("[data-titre]").textContent = logo
       ? "Logo du site"
       : travaux
         ? `Photo ${travaux === "avant" ? "avant" : "après"} travaux`
+        : tuile ? "Image de la tuile"
         : ajout ? "Ajouter une photo" : "Modifier cette photo";
     fenetre.querySelector("[data-aide]").textContent = logo
-      ? "PNG transparent conseillé (JPEG ou WebP acceptés), réduit à 600 px. Il remplace le losange ◆ en haut à gauche et dans le pied de page."
+      ? "Une seule image avec le symbole et le nom. Elle change partout : en-tête, pied de page et carte de visite. PNG transparent conseillé (JPEG ou WebP acceptés), 1200 px de large ; les parties foncées sont éclaircies automatiquement sur fond foncé. Si le nom change aussi, modifiez-le en bas de page (à côté de ©)."
       : travaux
         ? "JPEG, PNG ou WebP. Pour une comparaison réussie, prenez les photos avant et après du même endroit, avec le même cadrage."
-        : "JPEG, PNG ou WebP — la photo est réduite et nettoyée automatiquement.";
+        : tuile
+          ? /^accueil/.test(chemin)
+            ? "JPEG, PNG ou WebP. Format conseillé : deux fois plus large que haut. Le haut de l'image se fond dans la tuile."
+            : "JPEG, PNG ou WebP. Placez le sujet au centre : l'image remplit le bord gauche de la tuile et peut être rognée sur les bords."
+          : "JPEG, PNG ou WebP — la photo est réduite et nettoyée automatiquement.";
     fenetre.querySelector("[data-remplacer]").hidden = ajout;
-    fenetre.querySelector("[data-remplacer]").textContent = logo && !image ? "Choisir un logo…" : "Remplacer…";
-    fenetre.querySelector("[data-ajouter]").hidden = logo || !!travaux;
-    fenetre.querySelector("[data-retirer]").hidden = ajout || (logo && !image) || !!travaux;
-    fenetre.querySelector("[data-retirer]").textContent = logo ? "Revenir au ◆" : "Retirer";
+    fenetre.querySelector("[data-remplacer]").textContent = "Remplacer…";
+    fenetre.querySelector("[data-ajouter]").hidden = logo || tuile || !!travaux;
+    fenetre.querySelector("[data-retirer]").hidden = ajout || (logo && !logoPerso) || (tuile && !valeur(chemin)) || !!travaux;
+    fenetre.querySelector("[data-retirer]").textContent = logo ? "Revenir au logo d'origine" : tuile ? "Revenir au dessin d'origine" : "Retirer";
     fenetre.querySelector(".mc-erreur-fenetre").textContent = "";
     fenetre.mcChemin = chemin;
     fenetre.mcBase = base;
@@ -358,8 +383,9 @@
   });
   fenetre.querySelector("[data-retirer]").addEventListener("click", async () => {
     const logo = fenetre.mcChemin === "site.logo";
-    if (!confirm(logo ? "Retirer le logo et revenir au losange ◆ ?" : "Retirer cette photo du logement ?")) return;
-    await agirPhoto({ action: "retirer", chemin: fenetre.mcChemin }, logo ? "Logo retiré." : "Photo retirée.");
+    const tuile = /\.image$/.test(fenetre.mcChemin);
+    if (!confirm(tuile ? "Retirer cette image et revenir au dessin d'origine ?" : logo ? "Retirer ce logo et revenir au logo d'origine ?" : "Retirer cette photo du logement ?")) return;
+    await agirPhoto({ action: "retirer", chemin: fenetre.mcChemin }, tuile ? "Dessin d'origine rétabli." : logo ? "Logo retiré." : "Photo retirée.");
   });
   fichier.addEventListener("change", async () => {
     if (!fichier.files[0]) return;

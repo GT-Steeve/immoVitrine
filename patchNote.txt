@@ -32,15 +32,20 @@ v0.01.1
   - carte de visite sur mobile et tablette : un appui l'ouvre en plein écran (inclinaison au doigt, appui pour la retourner,
     flèche retour, message « Inclinez votre téléphone à l'horizontale »), légère inclinaison continue au repos
   - carte de visite agrandie : plus de retournement automatique, texte non sélectionnable (bureau compris)
+v0.01.2
+  - logo et nom réunis en une seule image, reprise dans l'en-tête, le pied de page et la carte de visite
+  - services : tuiles illustrées et de même taille, texte « Visibilité en ligne » raccourci
+  - fiche logement : images à la place des icônes (Se rendre au logement, À proximité), adaptées à la taille d'écran
+  - visite 360° : page d'essai avec photos de démonstration (pages/visite360.html, sans lien depuis le site car prototype)
+  - administration, onglet Coordonnées : logo, description, contact et carte de visite (images recto et verso)
+  - éditeur visuel : icône image en haut à gauche de chaque photo ou tuile, qui passe sous les menus ; le crayon ✎ reste pour les textes
+  - éditeur visuel : images des tuiles, textes des tuiles et note 📍 de la carte modifiables
 
 ** Next Step **
 faire un app avec réservation et paiement
-réalisé template avec QR des logement + fiche logement / page web logement
 métrique, indice de fréquentation général et par période
-en savoir plus des landing page
-revoir les icones et DA
 revoir la position du bouton demander un devis pour améliorer mon logement
-aperçue logement photos comme google earth
+finalisé visite360 comme google earth
 
 ** REX CLIENTE **
 les bouton je suis propriétait rediriger vers les deux formule

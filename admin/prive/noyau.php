@@ -21,7 +21,9 @@ const BLOCAGE_SECONDES = 15 * 60;    // …avant un blocage de 15 minutes
 const SESSION_INACTIVITE = 2 * 3600; // déconnexion après 2 h sans activité
 const PHOTO_TAILLE_MAX = 12 * 1024 * 1024;
 const PHOTO_COTE_MAX = 2000;         // px : les photos plus grandes sont réduites
-const LOGO_COTE_MAX = 600;           // px : logo du site, gardé en PNG (transparence conservée)
+const LOGO_COTE_MAX = 1200;          // px : logo du site, gardé en PNG (transparence conservée)
+const CARTE_COTE_MAX = 1700;         // px : recto ou verso de la carte de visite (85 × 55 mm à 500 dpi environ)
+const TUILE_COTE_MAX = 900;          // px : image d'une tuile (services, accès, à proximité), affichée en petit
 
 const TYPES_ACCES = ['train' => 'Train', 'metro' => 'Métro', 'bus' => 'Bus', 'voiture' => 'Voiture', 'avion' => 'Avion', 'pied' => 'À pied', 'parking' => 'Parking'];
 const TYPES_ALENTOURS = [
@@ -226,6 +228,13 @@ function sauvegardes(): array
     return array_map('basename', $f);
 }
 
+/** Image d'une tuile renvoyée par un formulaire (champ caché) : gardée telle quelle si son adresse est valable. */
+function image_tuile(mixed $v): array
+{
+    $v = trim((string) $v);
+    return preg_match('#^uploads/logements/[\w-]+\.(jpg|png)$#', $v) ? ['image' => $v] : [];
+}
+
 function index_logement(array $c, string $slug): ?int
 {
     foreach ($c['logements'] as $i => $l) {
@@ -242,8 +251,8 @@ function index_logement(array $c, string $slug): ?int
  * (ce qui retire aussi les métadonnées, dont la position GPS de l'appareil photo).
  * Renvoie son chemin depuis la racine du site, ex. « uploads/logements/a1b2c3.jpg ».
  */
-/** Enregistre une image envoyée : photo (JPEG, 2000 px max) ou, avec $logo, logo du site (PNG transparent, 600 px max). */
-function enregistrer_photo(array $f, bool $logo = false): string
+/** Enregistre une image envoyée : photo (JPEG, 2000 px max) ou, avec $logo, logo du site (PNG transparent, 1200 px max). */
+function enregistrer_photo(array $f, bool $logo = false, int $coteMax = PHOTO_COTE_MAX): string
 {
     if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
         throw new RuntimeException('envoi interrompu ou fichier trop lourd');
@@ -269,10 +278,10 @@ function enregistrer_photo(array $f, bool $logo = false): string
         $img = match ($o) { 3 => imagerotate($img, 180, 0), 6 => imagerotate($img, -90, 0), 8 => imagerotate($img, 90, 0), default => $img };
     }
     if ($logo && ($rogne = @imagecropauto($img, IMG_CROP_SIDES))) {
-        $img = $rogne; // marges vides (transparentes ou unies) retirées : le logo colle au nom du site
+        $img = $rogne; // marges vides (transparentes ou unies) retirées : le logo remplit son emplacement
     }
     [$l, $hauteur] = [imagesx($img), imagesy($img)];
-    $r = min(1, ($logo ? LOGO_COTE_MAX : PHOTO_COTE_MAX) / max($l, $hauteur));
+    $r = min(1, ($logo ? LOGO_COTE_MAX : $coteMax) / max($l, $hauteur));
     $sortie = imagecreatetruecolor((int) round($l * $r), (int) round($hauteur * $r));
     if ($logo) { // fond transparent conservé
         imagealphablending($sortie, false);

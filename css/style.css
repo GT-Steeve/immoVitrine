@@ -54,16 +54,17 @@ p { margin: 0 0 1em; }
 /* ===== Header / Footer ===== */
 .header { position: sticky; top: 0; z-index: 50; background: rgba(250, 247, 242, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.logo { font-family: var(--font-serif), serif; font-size: 1.35rem; font-weight: 600; text-decoration: none; margin: 0; white-space: nowrap; }
-.logo-mark { color: var(--accent); }
-.logo-img { display: inline-block; height: 1.6em; width: auto; max-width: 8em; object-fit: contain; vertical-align: middle; }
+/* Logo : une image (symbole + nom) qui tient dans un cadre, qu'elle soit large ou carrée */
+.logo { display: inline-flex; align-items: center; margin: 0; font-family: var(--font-serif), serif; font-weight: 600; text-decoration: none; }
+.logo-img { width: auto; height: auto; max-width: min(9.5rem, 41vw); max-height: 44px; }
+.logo-img.sur-fonce { filter: url(#logo-sur-fonce); }
 .nav { display: flex; align-items: center; gap: 1.6rem; }
 .nav a:not(.btn) { text-decoration: none; font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
 .nav a:not(.btn):hover { color: var(--ink); }
 .nav-toggle, .header-contact { display: none; }
 @media (max-width: 1000px) {
   .header-inner { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; }
-  .logo { grid-column: 2; justify-self: center; white-space: nowrap; }
+  .logo { grid-column: 2; justify-self: center; }
   .header-contact { display: inline-flex; grid-column: 3; grid-row: 1; justify-self: end; padding: 0.45rem 0.95rem; }
   .nav .btn { display: none; }
   .nav-toggle { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; justify-self: start; gap: 5px; width: 44px; height: 44px; padding: 0 10px; margin-left: -10px; background: none; border: 0; cursor: pointer; }
@@ -83,7 +84,8 @@ p { margin: 0 0 1em; }
 .footer-carte { justify-self: center; }
 .footer-contact { justify-self: end; }
 .footer-marque { display: grid; justify-items: start; gap: 0.5rem; max-width: 24rem; }
-.footer .footer-marque .logo { grid-column: auto; justify-self: start; font-size: 1.6rem; } /* pas le centrage du logo de l'en-tête mobile */
+.footer .footer-marque .logo { grid-column: auto; justify-self: start; } /* pas le centrage du logo de l'en-tête mobile */
+.footer .logo-img { max-width: 12rem; max-height: 80px; }
 .footer-slogan { color: #b9c2bd; }
 .footer-titre { margin-bottom: 0.9rem !important; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
 .footer-contact ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
@@ -149,15 +151,14 @@ p { margin: 0 0 1em; }
 .carte-plein.se-ferme .carte-plein-message, .carte-plein.se-ferme .carte-plein-retour { opacity: 0; }
 @media (orientation: landscape) { .carte-plein-message { display: none; } }
 @media (prefers-reduced-motion: reduce) { .carte-plein, .carte-plein-tel { animation: none; } }
+.cv-image { width: 100%; height: 100%; object-fit: cover; }
 /* Carte de secours, aux couleurs du site */
 .cv-recto, .cv-verso { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.cv-recto { gap: 2cqi; background: var(--bg); color: var(--brand); }
-.cv-logo { color: var(--accent); font-size: 13cqi; line-height: 1; }
-.cv-logo img { display: block; height: 18cqi; width: auto; }
-.cv-recto .cv-nom { font-family: var(--font-serif), serif; font-size: 10cqi; font-weight: 600; line-height: 1.1; }
+.cv-recto { gap: 5cqi; background: var(--bg); color: var(--brand); }
+.cv-logo { width: auto; height: auto; max-width: 66cqi; max-height: 30cqi; }
+.cv-verso .cv-logo { max-width: 46cqi; max-height: 15cqi; }
 .cv-slogan { font-size: 3.8cqi; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .cv-verso { gap: 2.2cqi; margin: 0; background: var(--bg-alt); color: var(--ink); box-shadow: inset 0 0 0 3cqi var(--bg-alt), inset 0 0 0 calc(3cqi + 1px) var(--line); font-size: 4.6cqi; }
-.cv-verso .cv-nom { font-family: var(--font-serif), serif; font-size: 7.5cqi; font-weight: 600; color: var(--brand); }
 .cv-filet { width: 12cqi; height: 1px; background: var(--accent); }
 .cv-ville { color: var(--muted); }
 
@@ -366,7 +367,11 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
 /* ===== Services / Propriétaires ===== */
 .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; }
 .service { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 1.8rem; }
-.service-icon { font-size: 1.8rem; display: block; margin-bottom: 0.8rem; }
+/* Dessin en arrière-plan (2 fois plus large que haut, collé en bas) : la marge basse lui garde sa place sous le texte */
+.service-dessin { position: relative; isolation: isolate; overflow: hidden; padding-bottom: calc(50% - 0.5rem); }
+.service-image { position: absolute; inset: auto 0 0; z-index: -1; aspect-ratio: 2 / 1; background: 50% 50% / cover no-repeat; }
+.service-image.est-photo { -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); } /* une photo se fond vers le texte, comme les dessins */
+.service-dessin > :last-child { margin-bottom: 0; }
 .service-lien { display: inline-block; margin-top: 0.6rem; color: var(--brand); font-weight: 600; text-decoration: none; }
 .service-lien:hover { text-decoration: underline; }
 .section-dark .eyebrow { color: var(--accent); }
@@ -445,14 +450,17 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
 .map-open { position: absolute; bottom: 0.8rem; right: 0.8rem; background: #fff; padding: 0.4rem 0.9rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; text-decoration: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
 .map-note { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; font-size: 0.95rem; }
 .acces-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; }
-.acces-list li { display: flex; gap: 1rem; align-items: center; background: #fff; border-radius: 12px; padding: 0.9rem 1.1rem; border: 1px solid var(--line); }
-.acces-icon { font-size: 1.5rem; width: 2.4rem; text-align: center; }
+.acces-list li { position: relative; display: flex; align-items: center; min-height: 86px; overflow: hidden; background: #fff; border-radius: 12px; padding: 0 1.1rem 0 calc(84px + 1rem); border: 1px solid var(--line); }
+/* Remplit tout le bord gauche de la tuile. Dessins de 100 × 250 : la scène occupe le carré du milieu, le décor continue en haut et en bas,
+   donc la largeur reste entière quelle que soit la hauteur de la tuile (min-height : au moins le carré). */
+.acces-image { position: absolute; inset: 0 auto 0 0; width: 84px; height: 100%; object-fit: cover; }
 .acces-list strong { display: block; }
 .acces-list span { color: var(--muted); font-size: 0.92rem; }
 .acces-titre { font-size: 1.1rem; margin: 1.4rem 0 0.8rem; }
 .alentours-titre { margin-top: 2.5rem; }
 .alentours { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.8rem; }
-.alentours li { display: flex; gap: 1rem; align-items: center; background: #fff; border-radius: 12px; padding: 0.9rem 1.1rem; border: 1px solid var(--line); }
+.alentours li { position: relative; display: flex; align-items: center; min-height: 86px; overflow: hidden; background: #fff; border-radius: 12px; padding: 0 1.1rem 0 calc(84px + 1rem); border: 1px solid var(--line); }
+:is(.acces-list, .alentours) li > div { padding: 0.8rem 0; }
 .alentours strong { display: block; line-height: 1.3; }
 .alentours span { color: var(--muted); font-size: 0.92rem; }
 

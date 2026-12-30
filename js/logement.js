@@ -1,10 +1,10 @@
 /* Page d'un logement : pages/logement.html?l=<slug> */
 
-const ICONES_ACCES = { train: "🚆", metro: "🚇", bus: "🚌", voiture: "🚗", avion: "✈️", pied: "🚶", parking: "🅿️" };
-const ICONES_ALENTOURS = {
-  restaurant: "🍽️", cafe: "☕", marche: "🧺", commerces: "🛍️", supermarche: "🛒", boulangerie: "🥖",
-  parc: "🌳", culture: "🏛️", sport: "🏃", sante: "💊", plage: "🏖️",
-};
+// Accès et alentours : image envoyée depuis l'administration, sinon un dessin par type (img/lieux/<type>.svg ; type inconnu : lieu.svg)
+const TYPES_LIEUX = ["train", "metro", "bus", "voiture", "avion", "pied", "parking", "restaurant", "cafe", "marche", "commerces",
+  "supermarche", "boulangerie", "parc", "culture", "sport", "sante", "plage"];
+const imageLieu = (a, liste, i) =>
+  `<img class="acces-image" src="${esc(asset(a.image || `img/lieux/${TYPES_LIEUX.includes(a.type) ? a.type : "lieu"}.svg`))}" alt="" data-edit-photo="logements.${l.slug}.${liste}.${i}.image">`;
 
 const main = document.getElementById("logement");
 const slug = new URLSearchParams(location.search).get("l");
@@ -131,14 +131,14 @@ if (!l) {
         <div class="${pos ? "map-grid" : ""}">
           ${carte}
           <div>
-            ${pos ? `<p class="map-note">📍 ${esc(lieu)} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.</p>` : ""}
+            ${pos ? `<p class="map-note" data-edit="logements.${l.slug}.noteCarte">${enrichi(l.noteCarte || `📍 ${lieu} — zone approximative. L'adresse exacte vous est transmise après confirmation de la réservation.`)}</p>` : ""}
             ${l.acces.length ? `<h3 class="acces-titre">Se rendre au logement</h3>` : ""}
             <ul class="acces-list">
               ${l.acces
                 .map(
-                  (a) => `<li>
-                    <span class="acces-icon" aria-hidden="true">${ICONES_ACCES[a.type] || "📍"}</span>
-                    <div><strong>${esc(a.titre)}</strong><span>${esc(a.detail)}</span></div>
+                  (a, i) => `<li>
+                    ${imageLieu(a, "acces", i)}
+                    <div><strong data-edit="logements.${l.slug}.acces.${i}.titre">${esc(a.titre)}</strong><span data-edit="logements.${l.slug}.acces.${i}.detail">${esc(a.detail)}</span></div>
                   </li>`
                 )
                 .join("")}
@@ -150,9 +150,9 @@ if (!l) {
             ? `<h3 class="acces-titre alentours-titre">À proximité</h3>
               <ul class="alentours">${l.alentours
                 .map(
-                  (a) => `<li>
-                    <span class="acces-icon" aria-hidden="true">${ICONES_ALENTOURS[a.type] || "📍"}</span>
-                    <div><strong>${esc(a.titre)}</strong><span>${esc(a.detail)}</span></div>
+                  (a, i) => `<li>
+                    ${imageLieu(a, "alentours", i)}
+                    <div><strong data-edit="logements.${l.slug}.alentours.${i}.titre">${esc(a.titre)}</strong><span data-edit="logements.${l.slug}.alentours.${i}.detail">${esc(a.detail)}</span></div>
                   </li>`
                 )
                 .join("")}</ul>`

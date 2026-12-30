@@ -13,11 +13,27 @@ const enrichi = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").r
 
 const pluriel = (n, un, plusieurs = un + "s") => (n > 1 ? plusieurs : un);
 
-/** Logo du site : image envoyée depuis l'administration (site.logo), sinon le losange ◆. */
-const logoMarque = () =>
-  SITE.logo
-    ? `<img class="logo-img" src="${esc(asset(SITE.logo))}" alt="" data-edit-photo="site.logo">`
-    : `<span class="logo-mark" data-edit-photo="site.logo">◆</span>`;
+/**
+ * Logo du site : UNE seule image, qui contient le symbole ET le nom. Tous les emplacements (en-tête, pied de page,
+ * carte de visite) passent par ici : la changer (administration, site.logo) la change partout.
+ */
+const logoImage = () => `src="${esc(asset(SITE.logo || "img/logo.png"))}" alt="${esc(SITE.nom)}"`;
+const logoMarque = (classe = "") => `<img class="logo-img ${classe}" ${logoImage()} data-edit-photo="site.logo">`;
+
+/** Logo à fond plein (JPEG…) : il porte déjà son propre fond, on ne l'éclaircit pas sur les fonds foncés. */
+function verifierFondDuLogo(img) {
+  const verifier = () => {
+    try {
+      const c = Object.assign(document.createElement("canvas"), { width: 40, height: 40 }).getContext("2d");
+      c.drawImage(img, 0, 0, 40, 40);
+      const coins = [[0, 0], [39, 0], [0, 39], [39, 39]];
+      if (coins.every(([x, y]) => c.getImageData(x, y, 1, 1).data[3] > 250)) img.classList.remove("sur-fonce");
+    } catch {
+      /* page ouverte en file:// : pixels illisibles, on suppose le fond transparent */
+    }
+  };
+  img.complete && img.naturalWidth ? verifier() : img.addEventListener("load", verifier, { once: true });
+}
 
 const telHref = () => "tel:" + SITE.telephone.replace(/\s/g, "");
 
@@ -84,7 +100,7 @@ function renderHeader() {
       <button class="nav-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-principale">
         <span></span><span></span><span></span>
       </button>
-      <a href="${ROOT}index.html" class="logo">${logoMarque()} <span data-edit="site.nom">${esc(SITE.nom)}</span></a>
+      <a href="${ROOT}index.html" class="logo">${logoMarque()}</a>
       <nav class="nav" id="nav-principale">
         <a href="${ROOT}index.html#logements">Logements</a>
         <a href="${ROOT}index.html#transformations">Avant / Après</a>
@@ -121,11 +137,17 @@ function renderFooter() {
   const LIEU = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
   const TEL = '<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>';
   const MAIL = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>';
+  // Filtre des fonds foncés : les parties sombres du logo passent en crème, les autres (doré…) gardent leur couleur
   el.innerHTML = `
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="logo-sur-fonce" color-interpolation-filters="sRGB">
+      <feColorMatrix values="0 0 0 0 .98  0 0 0 0 .97  0 0 0 0 .95  -1.28 -4.29 -.43 0 3.02"/>
+      <feComposite operator="in" in2="SourceAlpha" result="clair"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clair"/></feMerge>
+    </filter></svg>
     <div class="container">
       <div class="footer-haut">
         <div class="footer-marque">
-          <p class="logo">${logoMarque()} <span data-edit="site.nom">${esc(SITE.nom)}</span></p>
+          <p class="logo">${logoMarque("sur-fonce")}</p>
           <p class="footer-slogan" data-edit="site.slogan">${esc(SITE.slogan)}</p>
         </div>
         <div class="footer-carte">${carteVisiteSecours()}</div>
@@ -139,10 +161,11 @@ function renderFooter() {
         </div>
       </div>
       <div class="footer-bas">
-        <p>© ${new Date().getFullYear()} ${esc(SITE.nom)}</p>
+        <p>© ${new Date().getFullYear()} <span data-edit="site.nom">${esc(SITE.nom)}</span></p>
         <p class="version" title="Version du site">${esc(SITE.version)}</p>
       </div>
     </div>`;
+  verifierFondDuLogo(el.querySelector(".logo-img"));
   const carte = el.querySelector(".carte-visite");
   animerCarteVisite(carte);
   chargerCarteVisite(carte);
@@ -150,30 +173,32 @@ function renderFooter() {
 
 /* ----- Carte de visite du pied de page ----- */
 
-/** Carte de secours (fichier de la carte absent) : logo et nom au recto, coordonnées au verso. */
+/** Face de la carte envoyée depuis l'administration (« Coordonnées » : site.carte.recto / .verso) : elle passe avant toutes les autres. */
+const faceImage = (face) =>
+  SITE.carte?.[face] ? `<img class="cv-image" src="${esc(asset(SITE.carte[face]))}" alt="Carte de visite, ${face}" draggable="false">` : "";
+
+/** Carte de secours (fichier de la carte absent) : logo au recto, logo et coordonnées au verso. */
 function carteVisiteSecours() {
-  const logo = SITE.logo ? `<img src="${esc(asset(SITE.logo))}" alt="">` : "◆";
   return `
     <div class="carte-visite" role="group" aria-roledescription="carte de visite" aria-label="Carte de visite">
       <div class="carte-visite-zoom">
       <div class="carte-visite-incline">
       <div class="carte-visite-flip">
         <div class="carte-visite-face carte-visite-recto">
-          <div class="cv-recto">
-            <span class="cv-logo">${logo}</span>
-            <span class="cv-nom">${esc(SITE.nom)}</span>
+          ${faceImage("recto") || `<div class="cv-recto">
+            <img class="cv-logo" ${logoImage()} draggable="false">
             <span class="cv-slogan">${esc(SITE.slogan)}</span>
-          </div>
+          </div>`}
           <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
         </div>
         <div class="carte-visite-face carte-visite-verso">
-          <div class="cv-verso">
-            <span class="cv-nom">${esc(SITE.nom)}</span>
+          ${faceImage("verso") || `<div class="cv-verso">
+            <img class="cv-logo" ${logoImage()} draggable="false">
             <span class="cv-filet"></span>
             <span>${esc(SITE.telephone)}</span>
             <span>${esc(SITE.email)}</span>
             <span class="cv-ville">${esc(SITE.ville)}</span>
-          </div>
+          </div>`}
           <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
         </div>
       </div>
@@ -438,7 +463,7 @@ function animerCarteVisite(carte) {
  * sont ajoutées au document. En cas d'échec (fichier absent, page ouverte sans serveur), la carte de secours reste.
  */
 async function chargerCarteVisite(carte) {
-  if (!carte || !SITE.carteVisite || location.protocol === "file:") return;
+  if (!carte || !SITE.carteVisite || location.protocol === "file:" || (SITE.carte?.recto && SITE.carte?.verso)) return;
   try {
     const r = await fetch(asset(SITE.carteVisite), { cache: "no-cache" });
     if (!r.ok) return;
@@ -463,6 +488,7 @@ async function chargerCarteVisite(carte) {
     }
     const styles = css.replace(POLICE, "").replace(/:root\b/g, ":host");
     carte.querySelectorAll(".carte-visite-face").forEach((face, i) => {
+      if (face.querySelector(".cv-image")) return; // face envoyée depuis l'administration
       const hote = document.createElement("div");
       hote.className = "carte-visite-ombre";
       hote.attachShadow({ mode: "open" }).innerHTML =
@@ -495,6 +521,21 @@ function fillSiteText() {
  * Le visiteur peut ensuite faire glisser la ligne (souris, doigt, clavier).
  * Renvoie l'élément créé.
  */
+/** Dessin d'un service (img/services/), sans image envoyée depuis l'administration (s.image) : selon son icône, choisie dans l'administration ; icône inconnue : maison. */
+const DESSINS_SERVICES = { "🔑": "cles", "🧺": "menage", "🛠": "travaux", "📈": "tarifs", "📸": "photos", "💬": "messages", "🌐": "visibilite" };
+
+/** Tuile d'un service (accueil, page « Services »), son dessin en arrière-plan. */
+function carteService(s, i) {
+  const dessin = DESSINS_SERVICES[(s.icone || "").replace(/\uFE0F/g, "").trim()] || "maison"; // \uFE0F : variante « couleur » d'un emoji
+  return `
+    <div class="service service-dessin">
+      <span class="service-image${s.image ? " est-photo" : ""}" style="background-image: url('${esc(asset(s.image || `img/services/${dessin}.svg`))}')" data-edit-photo="accueil.services.liste.${i}.image" aria-hidden="true"></span>
+      <h3 data-edit="accueil.services.liste.${i}.titre">${esc(s.titre)}</h3>
+      <p class="muted" data-edit="accueil.services.liste.${i}.texte">${esc(s.texte)}</p>
+      ${s.lien ? `<a class="service-lien" href="${esc(asset(s.lien))}">Découvrir →</a>` : ""}
+    </div>`;
+}
+
 /** Carte d'un logement (carrousel de l'accueil, page « Tous les logements »). data-edit : repères de l'éditeur visuel. */
 function carteLogement(l) {
   return `
@@ -655,19 +696,25 @@ function fillPageTexts() {
 }
 
 /**
- * Nom et logo partout : l'en-tête, le pied de page et la carte de secours lisent déjà SITE.nom / SITE.logo.
- * Restent le titre de l'onglet, écrit dans le HTML de chaque page avec le nom d'origine, et l'icône de l'onglet.
+ * Nom et logo partout : l'en-tête, le pied de page et la carte de secours affichent déjà l'image du logo.
+ * Restent le titre de l'onglet, écrit dans le HTML de chaque page avec le nom d'origine, et l'icône de l'onglet
+ * (remplacée seulement par un logo à peu près carré : un logo avec le nom, tout en largeur, y serait illisible).
  * (Les aperçus de partage, og:title…, sont lus par les réseaux sans JavaScript : ils gardent le nom écrit dans le HTML.)
  */
 function appliquerNomEtLogo() {
   const NOM_DES_PAGES = "Maison Clé"; // nom écrit dans les <title> des fichiers HTML
   if (SITE.nom && SITE.nom !== NOM_DES_PAGES) document.title = document.title.split(NOM_DES_PAGES).join(SITE.nom);
-  if (SITE.logo)
+  if (!SITE.logo) return;
+  const img = new Image();
+  img.onload = () => {
+    if (Math.max(img.naturalWidth, img.naturalHeight) > 1.35 * Math.min(img.naturalWidth, img.naturalHeight)) return;
     document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((l) => {
-      l.href = asset(SITE.logo);
+      l.href = img.src;
       l.type = "image/png";
       l.removeAttribute("sizes");
     });
+  };
+  img.src = asset(SITE.logo);
 }
 
 /** Bouton « revenir en haut » (.haut-de-page, sur les pages longues : accueil, Visibilité) : visible une fois le haut de page dépassé. */

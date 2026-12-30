@@ -63,8 +63,7 @@ const CONTENU = {
         {
           "icone": "🌐",
           "titre": "Visibilité en ligne",
-          "texte": "Propriétaires, gagnez en visibilité pour mieux remplir votre bien : mini-site, livret d’accueil ou affiche QR à vos couleurs.",
-          "lien": "pages/visibilite.html"
+          "texte": "Mini-site, livret d’accueil ou affiche QR à vos couleurs."
         }
       ],
       "bouton": "Voir tous les services"

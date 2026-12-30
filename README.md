@@ -26,7 +26,8 @@ Nouvelle version : changer `SITE.version` dans `js/data.js` **et** ajouter la ve
 | Nom, slogan, contact, logements | administration (`admin/`) ou `content/contenu.json` |
 | Version, templates | `js/data.js` |
 | Textes de l'accueil (titres, services, propriétaires, chiffres…) | administration (« Pages du site » → Page d'accueil, crayon ✎) ou `content/contenu.json` |
-| Logo et nom en haut à gauche | administration (« Pages du site », crayons ✎ à côté du logo et du nom) : `site.logo` (PNG transparent, sinon le losange ◆) et `site.nom` |
+| Logo (une seule image : symbole + nom), partout à la fois : en-tête, pied de page, carte de visite de secours | administration (« Pages du site », icône « image » à côté du logo) : `site.logo` (PNG transparent), sinon `img/logo.png`. Éclairci automatiquement sur fond foncé |
+| Nom du site (onglet, ©, texte lu à la place du logo) | administration (crayon ✎ à côté du © en bas de page) : `site.nom` |
 | Carte de visite du pied de page (recto 2 s / verso 5 s) | fichier `support/carte-logis-bail.html` (hors dépôt, à déposer à la main sur l'hébergement), chemin dans `SITE.carteVisite` (`js/data.js`) ; sans ce fichier (GitHub Pages, ouverture en `file://`) : carte de secours aux couleurs du site, avec logo, nom, slogan et contact |
 | Textes des pages À propos et Visibilité, pied de page | administration (« Pages du site », crayon ✎) ou `content/contenu.json` (`pages`, `site`) |
 | Couleurs / typographie | variables en haut de `css/style.css` |
@@ -52,7 +53,7 @@ Après une modification, forcer la mise à jour du cache Facebook / WhatsApp ave
 Depuis l'administration (« + Ajouter un logement »), ou en copiant un bloc dans `content/contenu.json`
 puis `node .github/scripts/contenu.mjs`. Sa page est `pages/logement.html?l=<slug>`.
 - **Avant/après** : mettre les vraies photos dans `avant` / `apres` (même cadrage) et supprimer `filtreDemo`, ou depuis
-  l'administration : crayons « ✎ Avant » / « ✎ Après » sur la bordure du comparateur (`filtreDemo` est alors retiré seul).
+  l'administration : boutons « Avant » / « Après » (icône « image ») sur la bordure du comparateur (`filtreDemo` est alors retiré seul).
   Le titre et la description de chaque chantier se modifient aussi au crayon (accueil, fiche logement, page Travaux).
 - **Plan 2D / 3D** : décrire les pièces et les ouvertures dans `plan` (mesures en mètres, format expliqué dans `js/data.js`).
   Le plan vu de dessus se redessine en 3D sur la fiche, et le visiteur peut le faire tourner.
@@ -72,17 +73,16 @@ Les travaux et le plan 3D restent gérés dans `content/contenu.json` par le dé
 **Éditeur visuel (« Pages du site »)** : page d'arrivée après connexion. On ouvre une vraie page du site (accueil,
 À propos, Visibilité ou fiche logement, brouillons compris ; le pied de page se modifie depuis n'importe laquelle) : chaque texte modifiable porte un crayon ✎ qui le transforme en champ à l'endroit même
 (Entrée pour enregistrer, Échap pour annuler, « Supprimer » pour une ligne d'équipement, un service, un chiffre), et chaque
-photo un crayon qui ouvre une fenêtre pour la remplacer, en ajouter une ou la retirer. Les enregistrements passent par
+photo une icône « image » qui ouvre une fenêtre pour la remplacer, en ajouter une ou la retirer. Les enregistrements passent par
 `admin/api.php` (connexion et jeton obligatoires, liste blanche des champs modifiables, mêmes contrôles et sauvegardes
 que les formulaires). Les éléments sont repérés dans les pages par `data-edit`, `data-accueil`, `data-site` et
 `data-edit-photo`. Les textes d'À propos et de Visibilité sont dans la rubrique `pages` de `content/contenu.json`
 (`data-texte="aPropos.titre"`, listes `data-texte-liste`), le HTML gardant une version de secours. Pour le catalogue des
 templates, seuls le nom, la description et le titre des rubriques sont modifiables (`pages.visibilite.templates.<slug>`,
 `pages.visibilite.rubriques`) ; le reste (démo, vignette, catégorie, masque) et l'ajout d'un template restent dans `js/data.js`. Pour rendre un nouveau texte modifiable, ajouter le repère et autoriser son chemin dans `type_chemin()`
-(`admin/api.php`). Le formulaire « Logements » reste dans le menu ; ceux des textes de l'accueil et des infos du site n'y sont plus, mais
-restent accessibles à `admin/index.php?p=accueil` (seul endroit pour ajouter un service, un point ou un chiffre) et
-`admin/index.php?p=site` (tout y est aussi modifiable au crayon : nom, slogan, contact dans le pied de page,
-description dans le haut de l'accueil).
+(`admin/api.php`). Les formulaires « Logements » et « Coordonnées » (`admin/index.php?p=site` : logo, description, téléphone, e-mail, zone, et images
+recto / verso de la carte de visite, `site.carte` ; nom et slogan se modifient au crayon en bas de page) sont dans le menu ; celui des textes de l'accueil n'y est plus, mais reste accessible à
+`admin/index.php?p=accueil` (seul endroit pour ajouter un service, un point ou un chiffre).
 
 - **Créer le compte** (en ligne de commande, en local ou en SSH sur l'hébergeur) : `php admin/prive/creer-identifiants.php`.
   Mot de passe : 8 caractères minimum, dont 1 minuscule, 1 majuscule, 1 chiffre et 1 caractère spécial parmi

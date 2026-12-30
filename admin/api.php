@@ -44,17 +44,21 @@ function type_chemin(string $chemin): ?string
         '/^site\.email$/' => 'email',
         '/^accueil\.services\.liste\.\d+\.(icone|titre)$/' => 'texte',
         '/^accueil\.services\.liste\.\d+\.texte$/' => 'zone',
+        '/^accueil\.services\.liste\.\d+\.image$/' => 'image-tuile',
         '/^accueil\.proprietaires\.points\.\d+$/' => 'texte',
         '/^accueil\.proprietaires\.chiffres\.\d+\.(valeur|texte)$/' => 'texte',
         "/^logements\.$s\.(nom|ville)$/" => 'obligatoire',
         "/^logements\.$s\.(type|quartier|accroche)$/" => 'texte',
-        "/^logements\.$s\.description$/" => 'zone',
+        "/^logements\.$s\.(description|noteCarte)$/" => 'zone',
+        "/^logements\.$s\.(acces|alentours)\.\d+\.titre$/" => 'obligatoire',
+        "/^logements\.$s\.(acces|alentours)\.\d+\.detail$/" => 'texte',
         "/^logements\.$s\.(capacite|chambres|sallesDeBain|surface|prixIndicatif)$/" => 'nombre',
         "/^logements\.$s\.equipements\.\d+$/" => 'texte',
         "/^logements\.$s\.photos\.(\d+|\+)$/" => 'photo',
         "/^logements\.$s\.travaux\.\d+\.titre$/" => 'obligatoire',
         "/^logements\.$s\.travaux\.\d+\.description$/" => 'zone',
         "/^logements\.$s\.travaux\.\d+\.(avant|apres)$/" => 'photo-travaux',
+        "/^logements\.$s\.(acces|alentours)\.\d+\.image$/" => 'image-tuile',
         '/^site\.logo$/' => 'logo',
         // Textes des pages (À propos, Visibilité) : uniquement ceux qui existent déjà dans contenu.json (voir plus bas)
         '/^pages\.visibilite\.templates\.[a-z0-9-]+\.nom$/' => 'obligatoire',
@@ -116,7 +120,7 @@ if ($segments[0] === 'pages' && !is_string(acceder($c, $segments))) {
 /* ----- Photo avant ou après d'un chantier : se remplace seulement (le comparateur a toujours ses deux photos) ----- */
 if ($type === 'photo-travaux') {
     if ($action !== 'photo') {
-        repondre(['erreur' => 'Cette photo se remplace seulement, avec le crayon Avant ou Après.'], 400);
+        repondre(['erreur' => 'Cette photo se remplace seulement, avec le bouton Avant ou Après.'], 400);
     }
     $chantier = &acceder($c, array_slice($segments, 0, -1));
     if (!is_array($chantier) || !array_key_exists(end($segments), $chantier)) {
@@ -133,8 +137,29 @@ if ($type === 'photo-travaux') {
     repondre(['ok' => true, 'contenu' => $c]);
 }
 
-/* ----- Modifier un texte ou un nombre ----- */
-/* ----- Logo du site (en-tête et pied de page) : remplacer, ou retirer pour revenir au ◆ ----- */
+/* ----- Image d'une tuile (service, accès, à proximité) : remplacer, ou retirer pour revenir au dessin d'origine ----- */
+if ($type === 'image-tuile') {
+    $tuile = &acceder($c, array_slice($segments, 0, -1));
+    if (!is_array($tuile)) {
+        repondre(['erreur' => "Cette tuile n'existe plus : rechargez la page."], 404);
+    }
+    if ($action === 'photo') {
+        try {
+            $tuile['image'] = enregistrer_photo($_FILES['photo'] ?? [], false, TUILE_COTE_MAX);
+        } catch (RuntimeException $e) {
+            repondre(['erreur' => 'Image non enregistrée : ' . $e->getMessage() . '.'], 422);
+        }
+    } elseif ($action === 'retirer') {
+        unset($tuile['image']);
+    } else {
+        repondre(['erreur' => 'Action inconnue.'], 400);
+    }
+    unset($tuile);
+    enregistrer_contenu($c, 'image ' . $chemin);
+    repondre(['ok' => true, 'contenu' => $c]);
+}
+
+/* ----- Logo du site (image symbole + nom, affichée partout) : remplacer, ou retirer pour revenir à img/logo.png ----- */
 if ($type === 'logo') {
     if ($action === 'photo') {
         try {
@@ -151,6 +176,7 @@ if ($type === 'logo') {
     repondre(['ok' => true, 'contenu' => $c]);
 }
 
+/* ----- Modifier un texte ou un nombre ----- */
 if ($action === 'modifier' && $type !== 'photo' && $type !== 'photo-travaux') {
     $valeur = trim(str_replace("\r\n", "\n", (string) ($_POST['valeur'] ?? '')));
     if ($type !== 'zone') {
@@ -166,11 +192,13 @@ if ($action === 'modifier' && $type !== 'photo' && $type !== 'photo-travaux') {
     } elseif ($type === 'obligatoire' && $valeur === '') {
         repondre(['erreur' => 'Ce champ ne peut pas être vide.'], 422);
     }
-    $cible = &acceder($c, $segments, $segments[0] === 'accueil');
-    if ($cible === null && !($segments[0] === 'accueil' && count($segments) === 3)) {
+    // Champ facultatif, absent tant qu'on ne l'a pas écrit : texte de l'accueil, note de la carte d'un logement (vide : texte d'origine)
+    $noteCarte = $segments[0] === 'logements' && end($segments) === 'noteCarte' && index_logement($c, $segments[1]) !== null;
+    $cible = &acceder($c, $segments, $segments[0] === 'accueil' || $noteCarte);
+    if ($cible === null && !$noteCarte && !($segments[0] === 'accueil' && count($segments) === 3)) {
         repondre(['erreur' => "Cet élément n'existe plus : rechargez la page."], 404);
     }
-    if ($cible === null) { // texte de l'accueil encore absent de contenu.json
+    if ($cible === null && !$noteCarte) { // texte de l'accueil encore absent de contenu.json
         $c['accueil'][$segments[1]][$segments[2]] = $valeur;
     } else {
         $cible = $valeur;
