@@ -64,8 +64,8 @@ function type_chemin(string $chemin): ?string
         '/^pages\.visibilite\.templates\.[a-z0-9-]+\.nom$/' => 'obligatoire',
         '/^pages\.visibilite\.templates\.[a-z0-9-]+\.description$/' => 'zone',
         '/^pages\.visibilite\.rubriques\.[a-z0-9-]+$/' => 'obligatoire',
-        '/^pages\.[a-zA-Z]+\.(lead|[a-zA-Z]*Texte|(metiers|etapes)\.\d+\.texte)$/' => 'zone',
-        '/^pages\.[a-zA-Z]+\.([a-zA-Z]+|points\.\d+|(metiers|etapes)\.\d+\.titre)$/' => 'texte',
+        '/^pages\.[a-zA-Z]+\.(lead|[a-zA-Z]*Texte|(metiers|etapes|formules)\.\d+\.texte)$/' => 'zone',
+        '/^pages\.[a-zA-Z]+\.([a-zA-Z]+|points\.\d+|(metiers|etapes)\.\d+\.titre|formules\.\d+\.(surtitre|titre|prix|prixDetail|points\.\d+))$/' => 'texte',
     ];
     foreach ($regles as $motif => $type) {
         if (preg_match($motif, $chemin)) {
@@ -210,7 +210,7 @@ if ($action === 'modifier' && $type !== 'photo' && $type !== 'photo-travaux') {
 
 /* ----- Retirer un élément d'une liste (photo, équipement, point fort, service, chiffre) ----- */
 if ($action === 'retirer' && $segments[0] === 'pages') {
-    if (!preg_match('/^pages\.[a-zA-Z]+\.points\.\d+$/', $chemin)) {
+    if (!preg_match('/^pages\.[a-zA-Z]+\.(formules\.\d+\.)?points\.\d+$/', $chemin)) {
         repondre(['erreur' => 'Cet élément ne se retire pas.'], 400);
     }
     if (count(acceder($c, array_slice($segments, 0, -1))) < 2) {

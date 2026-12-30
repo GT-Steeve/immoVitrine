@@ -29,6 +29,7 @@ Nouvelle version : changer `SITE.version` dans `js/data.js` **et** ajouter la ve
 | Logo (une seule image : symbole + nom), partout à la fois : en-tête, pied de page, carte de visite de secours | administration (« Pages du site », icône « image » à côté du logo) : `site.logo` (PNG transparent), sinon `img/logo.png`. Éclairci automatiquement sur fond foncé |
 | Nom du site (onglet, ©, texte lu à la place du logo) | administration (crayon ✎ à côté du © en bas de page) : `site.nom` |
 | Carte de visite du pied de page (recto 2 s / verso 5 s) | fichier `support/carte-logis-bail.html` (hors dépôt, à déposer à la main sur l'hébergement), chemin dans `SITE.carteVisite` (`js/data.js`) ; sans ce fichier (GitHub Pages, ouverture en `file://`) : carte de secours aux couleurs du site, avec logo, nom, slogan et contact |
+| Formules propriétaires (`pages/proprietaires.html#formules`) | offre publique, fictive : administration (crayon ✎) ou `pages.proprietaires.formules` dans `content/contenu.json`. Vraie offre : `support/offre.js` (textes, et `livret` : la vraie plaquette, images et PDF rangés dans `support/`), hors dépôt et affichée seulement en local (`localhost` ou `file://`), chemin dans `SITE.offrePrivee` (`js/data.js`). **Ne pas envoyer ces fichiers sur l'hébergement** : ils y seraient téléchargeables |
 | Textes des pages À propos et Visibilité, pied de page | administration (« Pages du site », crayon ✎) ou `content/contenu.json` (`pages`, `site`) |
 | Couleurs / typographie | variables en haut de `css/style.css` |
 | Photos locales | administration, ou dossier `img/` (puis `"img/ma-photo.jpg"` dans `content/contenu.json`) |
@@ -117,6 +118,8 @@ Le contenu vit sur le serveur : c'est la collaboratrice qui le modifie, le déve
   « Voir tous les logements », « Voir tous les services » et « En savoir plus » (Propriétaires) de l'accueil. Les cartes, services,
   points forts et chiffres sont ceux de l'accueil (même contenu, mêmes crayons) ; leurs autres textes sont dans `pages.logements`,
   `pages.services` et `pages.proprietaires` de `content/contenu.json`. Le menu « Visibilité » mène à la section `#visibilite` de l'accueil.
+- `js/plaquette.js` : plaquette à feuilleter de la page Propriétaires (« Voir notre plaquette », en tête des deux formules), avec zoom (boutons, molette, deux doigts). Contenu public fictif, écrit dans ce fichier
+  (formules, logo, coordonnées et photos repris de `content/contenu.json`) ; en local, images de la vraie plaquette (`livret` dans `support/offre.js`).
 - `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `content/contenu.json`)
 - `pages/visibilite.html` + `js/templates.js` : catalogue des templates proposés par Maison Clé, par catégorie (liste `TEMPLATES` dans `js/data.js`, `masque: true` pour en retirer un)
 - `pages/ficheLogement.html`, `livretAccueil.html`, `afficheQR.html`, `template3.html`, `template5.html`, `template6.html` + `js/template-demo.js` : démo de chaque template (champ `page` de `TEMPLATES`), avec aperçu bureau / tablette / mobile

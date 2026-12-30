@@ -38,7 +38,7 @@
 <body>
   <header id="header"></header>
 
-  <main>
+  <main class="sections-serrees">
     <section class="container detail-head about-head">
       <p class="eyebrow">Propriétaires · <span data-site="ville"></span></p>
       <h1 data-texte="proprietaires.titre">Confiez-nous votre bien</h1>
@@ -68,6 +68,48 @@
           <div><strong>4,9 / 5</strong><span>note moyenne des voyageurs</span></div>
           <div><strong>7j/7</strong><span>assistance voyageurs et propriétaires</span></div>
         </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="formules">
+      <div class="container">
+        <header class="section-head formules-head">
+          <p class="eyebrow" data-texte="proprietaires.formulesSurtitre">Nos formules</p>
+          <h2 data-texte="proprietaires.formulesTitre">Deux façons de nous confier votre logement</h2>
+          <div class="formules-intro">
+            <p class="muted" data-texte="proprietaires.formulesTexte">Gardez la main sur votre location ou choisissez un revenu régulier : dans les deux cas, nous nous occupons du quotidien.</p>
+            <a href="#plaquette" role="button" class="btn" id="plaquette-ouvrir" aria-haspopup="dialog" data-texte="proprietaires.plaquetteBouton">Voir notre plaquette</a>
+          </div>
+        </header>
+        <div class="formules">
+          <article class="formule">
+            <p class="eyebrow" data-texte="proprietaires.formules.0.surtitre">Formule 1</p>
+            <h3 data-texte="proprietaires.formules.0.titre">Gestion complète</h3>
+            <p class="formule-prix"><strong data-texte="proprietaires.formules.0.prix">25 % TTC</strong> <span data-texte="proprietaires.formules.0.prixDetail">des revenus de location</span></p>
+            <p class="muted" data-texte="proprietaires.formules.0.texte">Vous restez le loueur, nous faisons tourner la location. Vos revenus suivent la saison et la demande.</p>
+            <ul class="checks" data-texte-liste="proprietaires.formules.0.points">
+              <li>Annonces rédigées, publiées et mises à jour</li>
+              <li>Calendrier et tarifs suivis chaque semaine</li>
+              <li>Échanges avec les voyageurs, 7j/7</li>
+              <li>Ménage et linge entre chaque séjour</li>
+              <li>Bilan mensuel de vos revenus</li>
+            </ul>
+          </article>
+          <article class="formule">
+            <p class="eyebrow" data-texte="proprietaires.formules.1.surtitre">Formule 2</p>
+            <h3 data-texte="proprietaires.formules.1.titre">Revenu fixe</h3>
+            <p class="formule-prix"><strong data-texte="proprietaires.formules.1.prix">Montant fixe</strong> <span data-texte="proprietaires.formules.1.prixDetail">versé chaque mois, défini après estimation</span></p>
+            <p class="muted" data-texte="proprietaires.formules.1.texte">Nous louons votre logement et l'exploitons à notre compte. Vous recevez la même somme tous les mois.</p>
+            <ul class="checks" data-texte-liste="proprietaires.formules.1.points">
+              <li>Même revenu en haute et en basse saison</li>
+              <li>Aucune réservation à gérer</li>
+              <li>Logement visité et entretenu régulièrement</li>
+              <li>Un seul contact pour toutes vos questions</li>
+              <li>Accord soumis à l'étude du logement</li>
+            </ul>
+          </article>
+        </div>
+        <p class="muted formules-note" data-texte="proprietaires.formulesNote">Offre de démonstration : tarifs et conditions donnés à titre d'exemple.</p>
       </div>
     </section>
 
@@ -121,5 +163,6 @@
   <script src="../js/data.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/rubriques.js"></script>
+  <script src="../js/plaquette.js"></script>
 </body>
 </html>

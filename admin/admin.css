@@ -184,10 +184,10 @@ textarea { resize: vertical; }
 .choix-image-origine input { width: auto; margin: 0; }
 .faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.5rem; }
 .faces .choix-image-apercu { aspect-ratio: 85 / 55; }
-.face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem; height: 100%; padding: 0.5rem; background: #faf7f2; color: #1f2a26; font-size: 0.95rem; line-height: 1.3; text-align: center; }
-.face img { width: 66%; max-height: 50%; object-fit: contain; }
-.face-recto { gap: 1rem; }
-.face-slogan { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #5f6b66; }
-.face-verso { background: #f1ebe1; }
-.face-verso img { width: 46%; max-height: 25%; }
-.face-verso i { width: 2.5rem; height: 1px; margin: 0.3rem 0; background: #c9a25e; }
+.face { display: flex; flex-direction: column; height: 100%; background: #faf7f2 50% 50% / cover no-repeat; color: #1f2a26; font-size: 0.85rem; line-height: 1.3; }
+.face img { width: 58%; max-height: 32%; object-fit: contain; }
+.face-recto { align-items: center; gap: 0.6rem; padding-top: 10%; background-image: url("../img/carte/recto.svg"); text-align: center; }
+.face-slogan { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: #5f6b66; }
+.face-verso { justify-content: center; gap: 0.35rem; padding: 0 4% 0 40%; background-image: url("../img/carte/verso.svg"); overflow-wrap: anywhere; }
+.face-verso img { width: 74%; max-height: 25%; object-position: left; }
+.face-verso i { width: 2.5rem; height: 2px; margin: 0.2rem 0; background: #c9a25e; }

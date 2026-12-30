@@ -67,7 +67,7 @@
   };
 
   const estNombre = (c) => /\.(capacite|chambres|sallesDeBain|surface|prixIndicatif)$/.test(c);
-  const estZone = (c) => /(\.description|\.noteCarte|^accueil\.hero\.titre|^accueil\.\w+\.texte|^accueil\.services\.liste\.\d+\.texte|^pages\.\w+\.(lead|\w*Texte|(metiers|etapes)\.\d+\.texte))$/.test(c);
+  const estZone = (c) => /(\.description|\.noteCarte|^accueil\.hero\.titre|^accueil\.\w+\.texte|^accueil\.services\.liste\.\d+\.texte|^pages\.\w+\.(lead|\w*Texte|(metiers|etapes|formules)\.\d+\.texte))$/.test(c);
   const estRetirable = (c) =>
     /\.(equipements|points)\.\d+$/.test(c) || /^accueil\.services\.liste\.\d+\.titre$/.test(c) || /^accueil\.proprietaires\.chiffres\.\d+\.valeur$/.test(c);
   const libelleRetrait = (c) =>

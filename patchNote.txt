@@ -40,12 +40,19 @@ v0.01.2
   - administration, onglet Coordonnées : logo, description, contact et carte de visite (images recto et verso)
   - éditeur visuel : icône image en haut à gauche de chaque photo ou tuile, qui passe sous les menus ; le crayon ✎ reste pour les textes
   - éditeur visuel : images des tuiles, textes des tuiles et note 📍 de la carte modifiables
+v0.02.0
+  - page Propriétaires : section « Deux formules » (Gestion complète, Revenu fixe), offre de démonstration
+  - landing page : « Je suis propriétaire » et « En savoir plus » mènent aux deux formules
+  - plaquette : bouton « Voir notre plaquette » en tête des deux formules (page Propriétaires), livret de 6 pages à feuilleter (flèches, clic, clavier, glissement du doigt)
+  - plaquette : zoom de 100 à 400 % (boutons + et −, molette, deux doigts sur mobile et tablette), page zoomée déplacée en maintenant le clic
+  - accueil, page Propriétaires et pied de page : espacement des sections revu
+  - page Tous les travaux : logement (en haut) et pièce (en bas) affichés sur la photo avant / après, étiquettes adaptées au mobile et à la tablette
+  - page Tous les travaux : description à gauche, budget et durée à droite, bouton « Voir le devis » centré sous chaque chantier
+  - carte de visite : recto et verso redessinés (motifs, icônes de contact), agrandissement et retour plus fluides
+  - administration : textes, prix et points des formules et bouton de la plaquette modifiables au crayon ✎, aperçu de la nouvelle carte de visite dans Coordonnées
+  - correction : la carte de visite du pied de page n'élargit plus la page vers la droite
 
 ** Next Step **
 faire un app avec réservation et paiement
 métrique, indice de fréquentation général et par période
-revoir la position du bouton demander un devis pour améliorer mon logement
 finalisé visite360 comme google earth
-
-** REX CLIENTE **
-les bouton je suis propriétait rediriger vers les deux formule

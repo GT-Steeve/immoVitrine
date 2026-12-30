@@ -1683,6 +1683,41 @@
       "lead": "Vous avez un logement en Île-de-France ? Nous le mettons en location, le gérons au quotidien et accueillons vos voyageurs. **Vous percevez les revenus, sans les contraintes.**",
       "avantagesSurtitre": "Pourquoi nous",
       "avantagesTitre": "Des revenus en hausse, l’esprit tranquille",
+      "plaquetteBouton": "Voir notre plaquette",
+      "formulesSurtitre": "Nos formules",
+      "formulesTitre": "Deux façons de nous confier votre logement",
+      "formulesTexte": "Gardez la main sur votre location ou choisissez un revenu régulier : dans les deux cas, nous nous occupons du quotidien.",
+      "formules": [
+        {
+          "surtitre": "Formule 1",
+          "titre": "Gestion complète",
+          "prix": "25 % TTC",
+          "prixDetail": "des revenus de location",
+          "texte": "Vous restez le loueur, nous faisons tourner la location. Vos revenus suivent la saison et la demande.",
+          "points": [
+            "Annonces rédigées, publiées et mises à jour",
+            "Calendrier et tarifs suivis chaque semaine",
+            "Échanges avec les voyageurs, 7j/7",
+            "Ménage et linge entre chaque séjour",
+            "Bilan mensuel de vos revenus"
+          ]
+        },
+        {
+          "surtitre": "Formule 2",
+          "titre": "Revenu fixe",
+          "prix": "Montant fixe",
+          "prixDetail": "versé chaque mois, défini après estimation",
+          "texte": "Nous louons votre logement et l'exploitons à notre compte. Vous recevez la même somme tous les mois.",
+          "points": [
+            "Même revenu en haute et en basse saison",
+            "Aucune réservation à gérer",
+            "Logement visité et entretenu régulièrement",
+            "Un seul contact pour toutes vos questions",
+            "Accord soumis à l'étude du logement"
+          ]
+        }
+      ],
+      "formulesNote": "Offre de démonstration : tarifs et conditions donnés à titre d'exemple.",
       "etapesSurtitre": "Comment ça marche",
       "etapesTitre": "Quatre étapes pour démarrer",
       "etapes": [

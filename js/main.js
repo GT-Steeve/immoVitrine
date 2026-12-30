@@ -127,6 +127,11 @@ function renderHeader() {
   matchMedia("(min-width: 1001px)").addEventListener("change", (m) => { if (m.matches) ouvrir(false); });
 }
 
+// Pictogrammes des coordonnées (pied de page et carte de visite)
+const PICTO_LIEU = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+const PICTO_TEL = '<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>';
+const PICTO_MAIL = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>';
+
 function renderFooter() {
   const el = document.getElementById("footer");
   if (!el) return;
@@ -134,9 +139,7 @@ function renderFooter() {
   // Icônes (trait, couleur d'accent)
   const icone = (d) =>
     `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const LIEU = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
-  const TEL = '<path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A17 17 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>';
-  const MAIL = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>';
+  const LIEU = PICTO_LIEU, TEL = PICTO_TEL, MAIL = PICTO_MAIL;
   // Filtre des fonds foncés : les parties sombres du logo passent en crème, les autres (doré…) gardent leur couleur
   el.innerHTML = `
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="logo-sur-fonce" color-interpolation-filters="sRGB">
@@ -177,27 +180,31 @@ function renderFooter() {
 const faceImage = (face) =>
   SITE.carte?.[face] ? `<img class="cv-image" src="${esc(asset(SITE.carte[face]))}" alt="Carte de visite, ${face}" draggable="false">` : "";
 
-/** Carte de secours (fichier de la carte absent) : logo au recto, logo et coordonnées au verso. */
+/** Carte de secours (fichier de la carte absent) : logo et rue éclairée au recto ; porte ouverte, coordonnées et premier point fort au verso.
+ *  Décors : img/carte/recto.svg et verso.svg (aussi utilisés par l'aperçu de l'administration). */
 function carteVisiteSecours() {
+  const picto = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const atout = (CONTENU.accueil?.proprietaires?.points?.[0] || "").replace(/\*\*/g, "");
   return `
     <div class="carte-visite" role="group" aria-roledescription="carte de visite" aria-label="Carte de visite">
       <div class="carte-visite-zoom">
       <div class="carte-visite-incline">
       <div class="carte-visite-flip">
         <div class="carte-visite-face carte-visite-recto">
-          ${faceImage("recto") || `<div class="cv-recto">
+          ${faceImage("recto") || `<div class="cv-recto" style="background-image: url('${esc(asset("img/carte/recto.svg"))}')">
             <img class="cv-logo" ${logoImage()} draggable="false">
             <span class="cv-slogan">${esc(SITE.slogan)}</span>
           </div>`}
           <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
         </div>
         <div class="carte-visite-face carte-visite-verso">
-          ${faceImage("verso") || `<div class="cv-verso">
+          ${faceImage("verso") || `<div class="cv-verso" style="background-image: url('${esc(asset("img/carte/verso.svg"))}')">
             <img class="cv-logo" ${logoImage()} draggable="false">
             <span class="cv-filet"></span>
-            <span>${esc(SITE.telephone)}</span>
-            <span>${esc(SITE.email)}</span>
-            <span class="cv-ville">${esc(SITE.ville)}</span>
+            <span class="cv-ligne">${picto(PICTO_TEL)}${esc(SITE.telephone)}</span>
+            <span class="cv-ligne">${picto(PICTO_MAIL)}${esc(SITE.email)}</span>
+            <span class="cv-ligne">${picto(PICTO_LIEU)}${esc(SITE.ville)}</span>
+            ${atout ? `<span class="cv-atout">${esc(atout)}</span>` : ""}
           </div>`}
           <span class="carte-visite-reflet est-clair" aria-hidden="true"></span>
         </div>
@@ -210,7 +217,8 @@ function carteVisiteSecours() {
 /**
  * Retournement automatique : recto visible 2 s, verso 5 s (plus le temps du retournement), en pause au survol.
  * Un clic retourne la carte (moitié droite : vers la droite, moitié gauche : vers la gauche).
- * Au survol (souris), la carte s'agrandit à 75 % de l'écran ; elle reprend sa place quand la souris la quitte ou au défilement.
+ * Au survol (souris, après un court instant pour ignorer un simple passage), la carte s'agrandit à 75 % de l'écran, la page
+ * s'assombrit derrière elle ; elle reprend sa place quand la souris la quitte ou au défilement.
  * Pour rester nette une fois agrandie, la carte est dessinée à sa grande taille (.carte-visite-zoom) et réduite au repos.
  * Sous la souris, elle s'incline légèrement vers le pointeur (.carte-visite-incline) et un reflet brillant le suit.
  * Sur téléphone et tablette, un appui l'ouvre en plein écran (ouvrirPlein) : elle s'y manipule au doigt, la flèche retour la remet à sa place.
@@ -321,9 +329,10 @@ function animerCarteVisite(carte) {
     const r = carte.getBoundingClientRect();
     const dx = r.left + r.width / 2 - plein.clientWidth / 2, dy = r.top + r.height / 2 - plein.clientHeight / 2;
     const depart = `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(0deg) scale(${r.width / zoom.offsetWidth})`;
-    const etapes = [{ transform: depart }, { transform: zoom.style.transform }];
-    return zoom.animate(retour ? etapes.reverse() : etapes, {
-      duration: calme.matches ? 0 : 450, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)", fill: retour ? "forwards" : "none",
+    // Au retour, on repart de la position affichée : pas de saut si la carte est refermée pendant son ouverture
+    const etapes = retour ? [{ transform: getComputedStyle(zoom).transform }, { transform: depart }] : [{ transform: depart }, { transform: zoom.style.transform }];
+    return zoom.animate(etapes, {
+      duration: calme.matches ? 0 : retour ? 480 : 650, easing: retour ? "cubic-bezier(0.45, 0, 0.2, 1)" : "cubic-bezier(0.22, 1, 0.36, 1)", fill: retour ? "forwards" : "none",
     });
   };
   // Balancement : sans qu'on y touche, la carte, centrée, se penche doucement dans tous les sens (trajet en 8, sans à-coup).
@@ -354,7 +363,7 @@ function animerCarteVisite(carte) {
     d.classList.add("se-ferme");
     redresser();
     poser();
-    trajet(true).onfinish = () => d.close();
+    trajet(true).onfinish = () => d.ranger();
   };
   const ouvrirPlein = () => {
     const d = document.createElement("dialog");
@@ -416,23 +425,38 @@ function animerCarteVisite(carte) {
       e.preventDefault();
       fermerPlein();
     });
-    d.addEventListener("close", () => {
+    // Remise en place d'un seul coup, avant de fermer la fenêtre : la carte ne disparaît jamais entre les deux
+    d.ranger = () => {
+      if (!plein) return;
       zoom.onpointerdown = zoom.onpointermove = zoom.onpointerup = zoom.onpointercancel = null;
       zoom.getAnimations().forEach((a) => a.cancel());
       balancement?.cancel();
       balancement = null;
       plein = null;
+      zoom.style.transition = "none"; // déjà revenue à sa place : la remettre dans la page ne doit rien animer
       carte.append(zoom);
+      d.close();
       d.remove();
       dimensionner();
       reduire();
+      zoom.getBoundingClientRect(); // applique la position avant de rétablir la transition
+      zoom.style.transition = "";
       redresser();
       pause(false);
-    });
+    };
+    d.addEventListener("close", d.ranger); // fermée autrement (navigateur)
   };
 
-  carte.addEventListener("mousemove", suivre);
-  addEventListener("scroll", reduire, { passive: true });
+  // Le survol n'agrandit qu'après un court instant, là où se trouve alors la souris
+  let intention = null, survol = null;
+  carte.addEventListener("mousemove", (e) => {
+    survol = e;
+    suivre(e);
+  });
+  addEventListener("scroll", () => {
+    clearTimeout(intention);
+    reduire();
+  }, { passive: true });
   addEventListener("resize", () => {
     if (plein) return placerPlein(); // téléphone tourné
     dimensionner();
@@ -440,9 +464,11 @@ function animerCarteVisite(carte) {
   });
   carte.addEventListener("mouseenter", (e) => {
     pause(true);
-    agrandir(e);
+    survol = e;
+    intention = setTimeout(() => agrandir(survol), 110);
   });
   carte.addEventListener("mouseleave", () => {
+    clearTimeout(intention);
     pause(false);
     reduire();
     redresser();
