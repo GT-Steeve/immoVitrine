@@ -188,6 +188,7 @@ function carteVisiteSecours() {
  * Au survol (souris), la carte s'agrandit à 75 % de l'écran ; elle reprend sa place quand la souris la quitte ou au défilement.
  * Pour rester nette une fois agrandie, la carte est dessinée à sa grande taille (.carte-visite-zoom) et réduite au repos.
  * Sous la souris, elle s'incline légèrement vers le pointeur (.carte-visite-incline) et un reflet brillant le suit.
+ * Sur téléphone et tablette, un appui l'ouvre en plein écran (ouvrirPlein) : elle s'y manipule au doigt, la flèche retour la remet à sa place.
  * La carte n'a ni lien ni réaction au survol de son texte : c'est une image à regarder.
  */
 function animerCarteVisite(carte) {
@@ -199,6 +200,7 @@ function animerCarteVisite(carte) {
   let angle = 0; // cumulé : chaque retournement ajoute ou retire 180°, la carte tourne donc toujours dans le sens demandé
   let minuteur = null;
   let enPause = false;
+  let plein = null; // <dialog> du plein écran (téléphone, tablette), quand il est ouvert
   // sens : 1 = vers la droite (le bord droit s'enfonce), -1 = vers la gauche
   const montrer = (v, sens = 1) => {
     if (v !== auVerso) angle += 180 * sens;
@@ -210,7 +212,7 @@ function animerCarteVisite(carte) {
   };
   const programmer = () => {
     clearTimeout(minuteur);
-    if (enPause) return;
+    if (enPause || plein) return; // jamais de retournement automatique carte agrandie
     minuteur = setTimeout(() => {
       montrer(!auVerso);
       programmer();
@@ -234,6 +236,7 @@ function animerCarteVisite(carte) {
     echelle = w / grand;
   };
   const reduire = () => {
+    if (plein) return; // en plein écran, c'est placerPlein qui décide
     carte.classList.remove("est-agrandie");
     zoom.style.transform = `scale(${echelle})`;
   };
@@ -257,25 +260,156 @@ function animerCarteVisite(carte) {
   const incline = carte.querySelector(".carte-visite-incline");
   const calme = matchMedia("(prefers-reduced-motion: reduce)");
   let image = null;
-  const suivre = (e) => {
-    if (!souris.matches) return;
+  // Point (px, py) de la carte, de 0 à 1 ; amplitude : écart total d'inclinaison, en degrés
+  const eclairer = (px, py, amplitude = 12) => {
     cancelAnimationFrame(image);
     image = requestAnimationFrame(() => {
-      const r = zoom.getBoundingClientRect();
-      const x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
-      const y = Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1);
+      const x = Math.min(Math.max(px, 0), 1);
+      const y = Math.min(Math.max(py, 0), 1);
       zoom.style.setProperty("--reflet-x", (x * 100).toFixed(1) + "%");
       zoom.style.setProperty("--reflet-y", (y * 100).toFixed(1) + "%");
-      if (!calme.matches) incline.style.transform = `rotateX(${((0.5 - y) * 12).toFixed(2)}deg) rotateY(${((x - 0.5) * 12).toFixed(2)}deg)`;
+      if (!calme.matches) incline.style.transform = `rotateX(${((0.5 - y) * amplitude).toFixed(2)}deg) rotateY(${((x - 0.5) * amplitude).toFixed(2)}deg)`;
     });
+  };
+  const suivre = (e) => {
+    if (!souris.matches) return;
+    const r = zoom.getBoundingClientRect();
+    eclairer((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
   };
   const redresser = () => {
     cancelAnimationFrame(image);
     incline.style.transform = "";
   };
+
+  // Téléphone et tablette : carte en plein écran, couchée le long de l'écran quand il est tenu à la verticale
+  const debout = () => plein.clientHeight > plein.clientWidth;
+  const placerPlein = () => {
+    const L = plein.clientWidth, H = plein.clientHeight, ratio = 85 / 55;
+    // On garde la place du bouton et du message : au-dessus et en dessous à la verticale, sur les côtés à l'horizontale
+    const w = debout() ? Math.min(H - 176, 0.86 * L * ratio) : Math.min(L - 144, (H - 32) * ratio);
+    zoom.style.width = w + "px";
+    zoom.style.perspective = w * 4 + "px";
+    zoom.style.transform = `translate(-50%, -50%) translate(0px, 0px) rotate(${debout() ? 90 : 0}deg) scale(1)`;
+  };
+  // Trajet entre la place de la carte dans la page et le plein écran
+  const trajet = (retour) => {
+    const r = carte.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - plein.clientWidth / 2, dy = r.top + r.height / 2 - plein.clientHeight / 2;
+    const depart = `translate(-50%, -50%) translate(${dx}px, ${dy}px) rotate(0deg) scale(${r.width / zoom.offsetWidth})`;
+    const etapes = [{ transform: depart }, { transform: zoom.style.transform }];
+    return zoom.animate(retour ? etapes.reverse() : etapes, {
+      duration: calme.matches ? 0 : 450, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)", fill: retour ? "forwards" : "none",
+    });
+  };
+  // Balancement : sans qu'on y touche, la carte, centrée, se penche doucement dans tous les sens (trajet en 8, sans à-coup).
+  // Il passe par « rotate », qui s'ajoute à l'inclinaison au doigt (« transform »).
+  let balancement = null;
+  const balancer = () => {
+    if (calme.matches) return;
+    const POINTS = 48;
+    const etapes = Array.from({ length: POINTS + 1 }, (_, i) => {
+      const t = (i / POINTS) * 2 * Math.PI;
+      const rx = 7 * Math.sin(2 * t), ry = 9 * Math.sin(t); // degrés
+      const angle = Math.hypot(rx, ry);
+      const axe = angle < 0.01 ? "0 1 0" : `${(rx / angle).toFixed(4)} ${(ry / angle).toFixed(4)} 0`;
+      return { rotate: `${axe} ${angle.toFixed(3)}deg` };
+    });
+    balancement = incline.animate(etapes, { duration: 12000, iterations: Infinity });
+  };
+  // Fermeture : la carte se remet à plat en douceur
+  const poser = () => {
+    if (!balancement) return;
+    const { rotate } = getComputedStyle(incline);
+    balancement.cancel();
+    balancement = incline.animate([{ rotate }, { rotate: "0 1 0 0deg" }], { duration: 400, easing: "ease-out", fill: "forwards" });
+  };
+  const fermerPlein = () => {
+    if (!plein || plein.classList.contains("se-ferme")) return;
+    const d = plein;
+    d.classList.add("se-ferme");
+    redresser();
+    poser();
+    trajet(true).onfinish = () => d.close();
+  };
+  const ouvrirPlein = () => {
+    const d = document.createElement("dialog");
+    d.className = "carte-plein";
+    d.setAttribute("aria-label", "Carte de visite agrandie");
+    d.innerHTML = `
+      <p class="carte-plein-message">
+        <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="carte-plein-tel"><rect x="16" y="10" width="16" height="28" rx="3"/><path d="M22.5 34h3"/></g>
+          <path d="M33 4.5A21 21 0 0 1 44.5 19M41 16l3.5 3.5L47 15M15 43.5A21 21 0 0 1 3.5 29M7 32l-3.5-3.5L1 33"/>
+        </svg>
+        <span>Inclinez votre ${Math.min(innerWidth, innerHeight) > 600 ? "tablette" : "téléphone"} à l'horizontale</span>
+      </p>
+      <button type="button" class="carte-plein-retour" aria-label="Retour : refermer la carte">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>`;
+    pause(true);
+    document.body.append(d);
+    d.append(zoom);
+    plein = d;
+    d.showModal();
+    placerPlein();
+    trajet(false);
+    balancer();
+
+    // Au doigt : glisser incline la carte, un appui bref la retourne
+    let appui = null;
+    const locale = (e) => {
+      const r = zoom.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      return debout() ? [y, 1 - x] : [x, y]; // carte couchée : sa largeur suit la hauteur de l'écran
+    };
+    zoom.onpointerdown = (e) => {
+      if (!e.isPrimary) return;
+      appui = { x: e.clientX, y: e.clientY, glisse: false };
+      zoom.setPointerCapture(e.pointerId);
+      d.classList.add("est-touchee");
+      balancement?.pause(); // le doigt prend la main
+      eclairer(...locale(e), 24);
+    };
+    zoom.onpointermove = (e) => {
+      if (!appui || !e.isPrimary) return;
+      if (Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 10) appui.glisse = true;
+      eclairer(...locale(e), 24);
+    };
+    zoom.onpointerup = zoom.onpointercancel = (e) => {
+      if (!appui || !e.isPrimary) return;
+      if (e.type === "pointerup" && !appui.glisse) montrer(!auVerso, locale(e)[0] >= 0.5 ? 1 : -1);
+      appui = null;
+      d.classList.remove("est-touchee");
+      redresser();
+      if (!d.classList.contains("se-ferme")) balancement?.play();
+    };
+    // Retour : le bouton, un appui à côté de la carte ou la touche Échap
+    d.addEventListener("click", (e) => {
+      if (!e.target.closest(".carte-visite-zoom")) fermerPlein();
+    });
+    d.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      fermerPlein();
+    });
+    d.addEventListener("close", () => {
+      zoom.onpointerdown = zoom.onpointermove = zoom.onpointerup = zoom.onpointercancel = null;
+      zoom.getAnimations().forEach((a) => a.cancel());
+      balancement?.cancel();
+      balancement = null;
+      plein = null;
+      carte.append(zoom);
+      d.remove();
+      dimensionner();
+      reduire();
+      redresser();
+      pause(false);
+    });
+  };
+
   carte.addEventListener("mousemove", suivre);
   addEventListener("scroll", reduire, { passive: true });
   addEventListener("resize", () => {
+    if (plein) return placerPlein(); // téléphone tourné
     dimensionner();
     reduire();
   });
@@ -289,6 +423,7 @@ function animerCarteVisite(carte) {
     redresser();
   });
   carte.addEventListener("click", (e) => {
+    if (!souris.matches) return ouvrirPlein();
     const r = zoom.getBoundingClientRect();
     montrer(!auVerso, e.clientX >= r.left + r.width / 2 ? 1 : -1); // moitié droite : vers la droite, moitié gauche : vers la gauche
     programmer();

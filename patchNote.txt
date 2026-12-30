@@ -26,6 +26,12 @@ v0.01.0
   - landing page : boutons « Voir tous… », menu Visibilité vers sa section, bouton revenir en haut
   - pied de page : carte de visite recto / verso (sens du clic, agrandie au survol, inclinaison et reflet), contact, version
   - chiffres propriétaires sur une ligne, aperçus des templates (cadre de l'écran bureau)
+v0.01.1
+  - mobile : boutons « Demander une estimation » et « En savoir plus » côte à côte, « Voir tous les travaux » centré
+  - pied de page mobile et tablette : logo, slogan et contact centrés
+  - carte de visite sur mobile et tablette : un appui l'ouvre en plein écran (inclinaison au doigt, appui pour la retourner,
+    flèche retour, message « Inclinez votre téléphone à l'horizontale »), légère inclinaison continue au repos
+  - carte de visite agrandie : plus de retournement automatique, texte non sélectionnable (bureau compris)
 
 ** Next Step **
 faire un app avec réservation et paiement
@@ -34,3 +40,7 @@ métrique, indice de fréquentation général et par période
 en savoir plus des landing page
 revoir les icones et DA
 revoir la position du bouton demander un devis pour améliorer mon logement
+aperçue logement photos comme google earth
+
+** REX CLIENTE **
+les bouton je suis propriétait rediriger vers les deux formule

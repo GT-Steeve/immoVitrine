@@ -92,9 +92,12 @@ p { margin: 0 0 1em; }
 .footer-bas { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem;
   padding-top: 1.4rem; border-top: 1px solid rgba(233, 228, 218, 0.15); font-size: 0.85rem; color: #b9c2bd; }
 @media (max-width: 900px) {
-  .footer-haut { grid-template-columns: 1fr; justify-items: start; gap: 2rem; padding-bottom: 2rem; }
+  .footer-haut { grid-template-columns: 1fr; justify-items: center; gap: 2rem; padding-bottom: 2rem; }
   .footer-carte { justify-self: center; grid-row: 3; }
-  .footer-contact { justify-self: start; }
+  .footer-marque { justify-items: center; text-align: center; }
+  .footer .footer-marque .logo { justify-self: center; }
+  .footer-contact { justify-self: center; text-align: center; }
+  .footer-contact li { justify-content: center; }
 }
 @media (max-width: 640px) { .footer { padding-top: 2.75rem; } }
 
@@ -102,7 +105,7 @@ p { margin: 0 0 1em; }
 .carte-visite { position: relative; width: min(300px, 82vw); aspect-ratio: 85 / 55; cursor: pointer; }
 /* Dessinée à sa taille agrandie (largeur posée par main.js) puis réduite au repos : nette quand elle s'agrandit */
 .carte-visite-zoom { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 85 / 55; perspective: 1200px; container-type: inline-size;
-  transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  transform-origin: 0 0; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); user-select: none; -webkit-user-select: none; }
 .carte-visite.est-agrandie { z-index: 200; }
 .carte-visite-face * { pointer-events: none; } /* texte de la carte : ni sélection ni réaction au survol, le clic retourne la carte */
 .carte-visite-incline { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.25s ease-out; }
@@ -126,6 +129,26 @@ p { margin: 0 0 1em; }
 .carte-visite-verso { transform: rotateY(180deg); }
 .carte-visite-ombre { width: 100%; height: 100%; }
 @media (prefers-reduced-motion: reduce) { .carte-visite-flip, .carte-visite-zoom, .carte-visite-incline { transition: none; } }
+/* Téléphone et tablette : carte en plein écran (ouverte par main.js) */
+.carte-plein { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: rgba(12, 24, 20, 0.97); color: #f3efe7; animation: cartePleinFond 0.3s ease-out; }
+.carte-plein::backdrop { background: transparent; }
+@keyframes cartePleinFond { from { background: transparent; } }
+.carte-plein .carte-visite-zoom { top: 50%; left: 50%; transform-origin: 50% 50%; transition: none; touch-action: none; }
+.carte-plein.est-touchee .carte-visite-incline { transition-duration: 0.12s; }
+.carte-plein.est-touchee .carte-visite-reflet { opacity: 1; }
+.carte-plein-message { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 1.2rem); left: 1rem; right: 1rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.8rem; font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
+.carte-plein-message svg { flex: none; color: var(--accent); transform: scaleX(-1); } /* miroir : tourne vers la gauche, le sens qui remet la carte à l'endroit */
+.carte-plein-tel { transform-origin: 24px 24px; animation: carteTelephone 2.8s ease-in-out infinite; }
+@keyframes carteTelephone { 0%, 25% { transform: rotate(0); } 55%, 85% { transform: rotate(90deg); } 100% { transform: rotate(0); } }
+.carte-plein-retour { position: absolute; top: calc(env(safe-area-inset-top) + 1rem); left: calc(env(safe-area-inset-left) + 0.7rem); display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; padding: 0; border: 1.5px solid rgba(255, 255, 255, 0.75); border-radius: 999px; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.carte-plein-retour:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.carte-plein-message, .carte-plein-retour, .carte-plein { transition: opacity 0.3s, background 0.4s; }
+.carte-plein.se-ferme { background: transparent; }
+.carte-plein.se-ferme .carte-plein-message, .carte-plein.se-ferme .carte-plein-retour { opacity: 0; }
+@media (orientation: landscape) { .carte-plein-message { display: none; } }
+@media (prefers-reduced-motion: reduce) { .carte-plein, .carte-plein-tel { animation: none; } }
 /* Carte de secours, aux couleurs du site */
 .cv-recto, .cv-verso { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .cv-recto { gap: 2cqi; background: var(--bg); color: var(--brand); }
@@ -166,6 +189,8 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
   .hero-lead { font-size: 1rem; }
   .hero .hero-actions { flex-wrap: nowrap; gap: 0.6rem; }
   .hero .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 0.8rem 0.5rem; font-size: 0.9rem; text-align: center; line-height: 1.2; }
+  #proprietaires .hero-actions { flex-wrap: nowrap; gap: 0.6rem; }
+  #proprietaires .hero-actions .btn { flex: 1 1 auto; min-width: 0; padding: 0.8rem 0.7rem; font-size: 0.9rem; text-align: center; line-height: 1.2; }
 }
 @media (max-height: 560px) { .hero-scroll { display: none; } }
 
@@ -241,6 +266,7 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
 .ba-lecture:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .travaux-desc { margin-top: 1rem; }
 .vedette-lien { margin-top: 1.2rem; }
+@media (max-width: 640px) { .vedette-lien { display: flex; width: fit-content; margin-inline: auto; } }
 #travaux-lien { margin-top: 0.4rem; }
 
 /* ===== Page Travaux ===== */
