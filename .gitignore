@@ -11,9 +11,14 @@ Desktop.ini
 # Éditeurs et outils
 .vscode/
 .idea/
-.claude/settings.local.json
 *.swp
 *~
+
+# Outils d'assistance (Claude Code, graphify)
+.claude/
+CLAUDE.md
+.graphifyignore
+graphify-out/
 
 # Outils (vérification du site, tests)
 node_modules/

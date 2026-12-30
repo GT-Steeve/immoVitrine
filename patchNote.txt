@@ -51,6 +51,8 @@ v0.02.0
   - carte de visite : recto et verso redessinés (motifs, icônes de contact), agrandissement et retour plus fluides
   - administration : textes, prix et points des formules et bouton de la plaquette modifiables au crayon ✎, aperçu de la nouvelle carte de visite dans Coordonnées
   - correction : la carte de visite du pied de page n'élargit plus la page vers la droite
+v0.02.1
+  - mise à jour du .gitignore : outils de travail (Claude Code, graphify) exclus du dépôt
 
 ** Next Step **
 faire un app avec réservation et paiement
