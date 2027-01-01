@@ -1,0 +1,41 @@
+/* Page « Me contacter » (pages/contact.html) */
+.contact-page { padding-top: 2.5rem; }
+.contact-grille { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3.5rem; align-items: start; }
+.contact-grille h2 { font-size: 1.7rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Canaux : une ligne par moyen de contact */
+.canaux { list-style: none; margin: 0 0 1.2rem; padding: 0; border-top: 1px solid var(--line); }
+.canal { display: grid; grid-template-columns: 24px 1fr auto; gap: 0 1.2rem; align-items: center; padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.canal svg { color: #8a6a2f; }
+.canal h3 { margin: 0; font-family: var(--font-sans), system-ui, sans-serif; font-size: 0.92rem; font-weight: 500; color: var(--muted); }
+.canal-valeur { display: block; font-size: 1.2rem; font-weight: 600; color: var(--brand); overflow-wrap: anywhere; }
+.canal p { margin: 0.1rem 0 0; font-size: 0.95rem; }
+.canal-copier { min-width: 6rem; min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--line); border-radius: 999px; background: none; color: var(--brand); font: 600 0.9rem var(--font-sans), system-ui, sans-serif; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.canal-copier:hover { border-color: var(--brand); }
+.canal-copier.est-copie { border-color: var(--brand); background: var(--brand); color: #fff; }
+.contact-page :focus-visible, .demande :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.horaires { padding: 1.8rem; border-radius: var(--radius); background: var(--brand); color: #f3efe7; }
+.horaires dl { margin: 0 0 1.4rem; }
+.horaires dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.7rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+.horaires dd { margin: 0; text-align: right; font-weight: 600; }
+.horaires p { margin: 0; }
+
+/* Message prêt à copier */
+.demande { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem 2.5rem; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.demande h2 { font-size: 1.5rem; }
+.demande p { margin: 0 0 0.8rem; }
+.demande textarea { display: block; width: 100%; min-height: 11.5rem; margin: 0.4rem 0 0.9rem; padding: 0.9rem 1rem; border: 1px solid #a9a294; border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; resize: vertical; }
+.demande .btn { font: 600 1rem var(--font-sans), system-ui, sans-serif; }
+.demande label { font-weight: 600; }
+
+@media (max-width: 900px) {
+  .contact-grille, .demande { grid-template-columns: 1fr; }
+  .contact-grille { gap: 2.5rem; }
+}
+@media (max-width: 480px) {
+  .canal { column-gap: 0.9rem; }
+  .canal-valeur { font-size: 1.05rem; }
+  .canal-copier { grid-column: 2; justify-self: start; margin-top: 0.7rem; }
+}

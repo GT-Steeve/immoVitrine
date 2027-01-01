@@ -43,7 +43,6 @@ if (!l) {
       })()
     : "";
   const afficherLocalisation = pos || l.acces.length || l.alentours.length;
-  const sujet = encodeURIComponent(`Demande — ${l.nom}`);
 
   main.innerHTML = `
     <section class="container detail-head">
@@ -77,8 +76,7 @@ if (!l) {
       <aside class="booking-card">
         ${l.prixIndicatif ? `<p>à partir de <strong data-edit="logements.${l.slug}.prixIndicatif">${l.prixIndicatif}</strong> <strong>€</strong> / nuit</p>` : "<p><strong>Tarif sur demande</strong></p>"}
         <p class="muted small">Pour connaître les disponibilités et réserver, contactez-nous :</p>
-        <a class="btn btn-block" href="mailto:${esc(SITE.email)}?subject=${sujet}">Demander les disponibilités</a>
-        <a class="btn btn-outline btn-block" href="${telHref()}">${esc(SITE.telephone)}</a>
+        <a class="btn btn-block" href="${lienContact(`?l=${l.slug}`)}">Demander les disponibilités</a>
       </aside>
     </section>
 

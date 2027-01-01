@@ -89,7 +89,7 @@
       ["Guide du logement", "Wi-Fi, équipements et bonnes adresses", "Inclus"],
     ].map(([t, d, p], i) => `<li><span>${i + 1}</span><div><strong>${t}</strong><p>${d}</p></div><em>${p}</em></li>`).join("")}</ol>
     <div class="pq-contact"><p class="pq-surtitre">Parlons de votre logement</p><h3>Demandez une estimation</h3>
-      <div><p><a href="${telHref()}">${esc(SITE.telephone)}</a><br><a href="mailto:${esc(SITE.email)}">${esc(SITE.email)}</a><br>${esc(SITE.ville)}</p>
+      <div><p>${esc(SITE.telephone)}<br>${esc(SITE.email)}<br>${esc(SITE.ville)}</p>
       <img class="pq-logo logo-img sur-fonce" ${logoImage()} draggable="false"></div></div>`,
   ];
 

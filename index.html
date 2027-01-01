@@ -35,6 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/attente.js" data-sans-arrivee></script>
 </head>
 <body>
   <header id="header"></header>
@@ -48,7 +49,7 @@
         <h1 data-accueil="hero.titre">Des logements<br> pour s’évader.</h1>
         <p class="hero-lead" data-site="description"></p>
         <div class="hero-actions">
-          <a href="#logements" class="btn" data-accueil="hero.boutonLogements">Voir nos logements</a>
+          <a href="#logements" class="btn" data-accueil="hero.boutonLogements">Voir nos hébergements</a>
           <a href="pages/proprietaires.html#formules" class="btn btn-ghost" data-accueil="hero.boutonProprietaires">Je suis propriétaire</a>
         </div>
       </div>
@@ -126,7 +127,7 @@
           </ul>
         </div>
         <div class="hero-actions">
-          <a href="#contact" class="btn" data-accueil="proprietaires.bouton">Demander une estimation</a>
+          <a href="pages/contact.html?sujet=estimation" class="btn" data-accueil="proprietaires.bouton">Demander une estimation</a>
           <a href="pages/proprietaires.html#formules" class="btn btn-ghost" data-accueil="proprietaires.boutonPage">En savoir plus</a>
         </div>
         <div class="stats" id="proprietaires-chiffres">
@@ -156,8 +157,7 @@
         <h2 data-accueil="contact.titre">Parlons de votre projet</h2>
         <p class="muted" data-accueil="contact.texte">Une question sur un logement ou sur notre offre de gestion ? Nous répondons sous 24 h.</p>
         <div class="hero-actions">
-          <a class="btn" data-site-href="email">✉️ <span data-site="email"></span></a>
-          <a class="btn btn-outline" data-site-href="tel">📞 <span data-site="telephone"></span></a>
+          <a class="btn" href="pages/contact.html">Voir mes disponibilités</a>
         </div>
       </div>
     </section>
@@ -175,5 +175,6 @@
   <script src="js/main.js"></script>
   <script src="js/accueil.js"></script>
   <script src="js/plaquette.js"></script>
+  <script src="js/intro.js"></script>
 </body>
 </html>

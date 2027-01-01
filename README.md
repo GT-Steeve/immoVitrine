@@ -112,12 +112,15 @@ Le contenu vit sur le serveur : c'est la collaboratrice qui le modifie, le déve
 - `pages/logement.html` : fiche d'un logement (galerie, travaux, plan 3D, carte & accès)
 - `js/plan3d.js` : plan du logement, vue de dessus redessinée en 3D
 - `pages/a-propos.html` : mission et approche
+- `pages/contact.html` + `js/contact.js` + `css/contact.css` : « Me contacter », moyens de contact (fictifs, `pages.contact` et `site` dans `content/contenu.json`) à copier. `?l=<slug>`, `?sujet=estimation` ou `?sujet=devis` : message prêt à copier. Aucun lien `mailto:` ou `tel:` sur le site
 - `pages/tous-les-travaux.html` (+ `js/rubriques.js`) : « Voir tous les travaux » de l'accueil, un avant / après par chantier
   avec durée, budget TTC et lien vers son détail (`travaux.html?l=<slug>&t=<n°>`) ; textes dans `pages.travaux`.
 - `pages/logements.html`, `pages/services.html`, `pages/proprietaires.html` + `js/rubriques.js` : pages ouvertes par les boutons
   « Voir tous les logements », « Voir tous les services » et « En savoir plus » (Propriétaires) de l'accueil. Les cartes, services,
   points forts et chiffres sont ceux de l'accueil (même contenu, mêmes crayons) ; leurs autres textes sont dans `pages.logements`,
   `pages.services` et `pages.proprietaires` de `content/contenu.json`. Le menu « Visibilité » mène à la section `#visibilite` de l'accueil.
+- `js/intro.js` : pop-up d'accueil « Vous souhaitez : un hébergement / une conciergerie », à chaque arrivée sur l'accueil ; chaque choix lance un tour complet de l'animation
+- `js/attente.js` : écran « Chargement… » animé, chargé dans le `<head>` de chaque page ; affiché après un choix dans la pop-up, et à chaque changement de page (sauf l'accueil, où la pop-up s'ouvre directement), jusqu'à ce que la page et ses photos visibles soient chargées et le dessin en cours terminé (4 s d'attente au plus ; ensuite, un sablier sur chaque photo ou carte encore en route). Bouton « Passer » pendant le tour complet qui suit le choix, en démo seulement (GitHub Pages et en local)
 - `js/plaquette.js` : plaquette à feuilleter de la page Propriétaires (« Voir notre plaquette », en tête des deux formules), avec zoom (boutons, molette, deux doigts). Contenu public fictif, écrit dans ce fichier
   (formules, logo, coordonnées et photos repris de `content/contenu.json`) ; en local, images de la vraie plaquette (`livret` dans `support/offre.js`).
 - `pages/travaux.html` + `js/travaux.js` : travaux réalisés (avant / après, étapes, budget et devis, à partir de `travaux[].devis` dans `content/contenu.json`)

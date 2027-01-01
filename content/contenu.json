@@ -10,7 +10,7 @@
   "accueil": {
     "hero": {
       "titre": "Des logements\npour s’évader.",
-      "boutonLogements": "Voir nos logements",
+      "boutonLogements": "Voir nos hébergements",
       "boutonProprietaires": "Je suis propriétaire"
     },
     "logements": {
@@ -1746,6 +1746,33 @@
     "travaux": {
       "titre": "Nos réalisations",
       "lead": "Rénovation, décoration, aménagement : faites glisser la ligne pour comparer **avant** et **après**. Pour chaque chantier, retrouvez les étapes, le budget et le devis détaillé."
+    },
+    "contact": {
+      "titre": "Me contacter",
+      "lead": "Une question sur un logement, une demande de disponibilités ou un bien à nous confier ? Choisissez le moyen qui vous convient : **nous répondons sous 24 h**.",
+      "canauxTitre": "Nos coordonnées",
+      "telephoneTitre": "Téléphone",
+      "telephoneDetail": "Pour une réponse immédiate, aux horaires d'ouverture",
+      "emailTitre": "E-mail",
+      "emailDetail": "Pour une demande détaillée, avec vos dates ou des photos du bien",
+      "whatsappTitre": "WhatsApp",
+      "whatsapp": "+33 6 00 00 00 01",
+      "whatsappDetail": "Pratique pendant un séjour",
+      "instagramTitre": "Instagram",
+      "instagram": "@maisoncle.exemple",
+      "instagramDetail": "Nos logements et nos chantiers en photos",
+      "adresseTitre": "Adresse",
+      "adresse": "12 rue de l'Exemple, 75000 Paris",
+      "adresseDetail": "Sur rendez-vous",
+      "horairesTitre": "Horaires",
+      "semaineJours": "Lundi au vendredi",
+      "semaineHeures": "9 h – 19 h",
+      "samediJours": "Samedi",
+      "samediHeures": "10 h – 17 h",
+      "dimancheJours": "Dimanche",
+      "dimancheHeures": "Voyageurs en séjour uniquement",
+      "horairesTexte": "Vous êtes déjà dans l'un de nos logements ? L'assistance vous répond 7j/7.",
+      "note": "Site de démonstration : ces coordonnées sont fictives."
     }
   }
 }

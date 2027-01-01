@@ -61,12 +61,15 @@ p { margin: 0 0 1em; }
 .nav { display: flex; align-items: center; gap: 1.6rem; }
 .nav a:not(.btn) { text-decoration: none; font-size: 0.95rem; color: var(--muted); white-space: nowrap; }
 .nav a:not(.btn):hover { color: var(--ink); }
-.nav-toggle, .header-contact { display: none; }
+.nav-toggle, .header-contact, .nav .nav-contact { display: none; }
 @media (max-width: 1000px) {
   .header-inner { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; }
   .logo { grid-column: 2; justify-self: center; }
-  .header-contact { display: inline-flex; grid-column: 3; grid-row: 1; justify-self: end; padding: 0.45rem 0.95rem; }
+  .header-contact { display: inline-flex; grid-column: 3; grid-row: 1; justify-self: end; padding: 0.45rem 0.95rem; transition: background 0.2s, color 0.2s, opacity 0.25s, visibility 0.25s; }
+  /* Menu ouvert : le bouton laisse la place à l'onglet Contact */
+  .is-menu-open .header-contact { opacity: 0; visibility: hidden; }
   .nav .btn { display: none; }
+  .nav .nav-contact { display: block; }
   .nav-toggle { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; justify-content: center; justify-self: start; gap: 5px; width: 44px; height: 44px; padding: 0 10px; margin-left: -10px; background: none; border: 0; cursor: pointer; }
   .nav-toggle span { display: block; height: 2px; border-radius: 2px; background: var(--ink); transition: transform 0.25s, opacity 0.2s; }
   .is-menu-open .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -719,3 +722,68 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
 .pq-couverture .pq-logo { max-width: 19em; }
 .pq-couverture p:last-child { font-size: 0.85em; color: #cfd6d2; }
 @media (prefers-reduced-motion: reduce) { .plaquette, .plaquette-scene, .plaquette-zoom.anime, .plaquette-livre, .plaquette-feuille, .bouge > .plaquette-face::after { animation: none; transition: none; } }
+
+/* ===== Écran d'attente (js/attente.js) ===== */
+.en-attente > body { visibility: hidden; }
+.attente { --bas: 6dvh; position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; background: var(--bg); }
+.attente.entre { animation: attenteEntre 0.2s; }
+.attente.sort { opacity: 0; pointer-events: none; transition: opacity 0.35s ease-out; }
+@keyframes attenteEntre { from { opacity: 0; } }
+/* Dessin puis « Chargement », un peu sous le milieu de l'écran (--bas : décalage vers le bas) */
+.attente-dessin { position: absolute; left: 50%; bottom: calc(50% + 1.5rem - var(--bas)); width: min(240px, 62vw, 38dvh); aspect-ratio: 1; transform: translateX(-50%); }
+.attente-dessin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.attente p { position: relative; top: var(--bas); margin: 0; font: 600 1.35rem/1.3 var(--font-serif), Georgia, serif; color: var(--brand); }
+.attente-passer { position: absolute; left: 50%; top: calc(50% + var(--bas) + 1.4rem); min-height: 44px; padding: 0 1.2rem; transform: translateX(-50%); border: 0; background: none; color: var(--muted); font: 500 0.95rem var(--font-sans), system-ui, sans-serif; text-decoration: underline; text-underline-offset: 0.3em; cursor: pointer; } /* version de démo seulement */
+.attente-passer:hover { color: var(--brand); }
+.attente-passer:focus-visible { outline: 3px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
+.attente-logo { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 2.5rem); transform: translateX(-50%); max-width: 11rem; max-height: 60px; }
+@media (max-height: 520px) { .attente-logo { bottom: calc(env(safe-area-inset-bottom) + 1.2rem); } }
+/* Points de 0 à 3, en boucle ; hors du flux : le mot « Chargement » reste centré et ne bouge pas */
+.attente-points { position: absolute; left: 100%; animation: attentePoints 1.6s steps(4, jump-none) infinite; }
+@keyframes attentePoints { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media print { .attente { display: none; } .en-attente > body { visibility: visible; } }
+
+/* Sablier sur les photos et la carte qui tardent à arriver (js/attente.js) */
+img.en-chargement { background: var(--bg-alt) var(--sablier-photo) center / min(190px, 84%) auto no-repeat !important; color: transparent; filter: none; }
+.map-frame:has(iframe.en-chargement)::after { content: ""; position: absolute; inset: 0; background: var(--bg-alt) var(--sablier-carte) center / min(190px, 84%) auto no-repeat; }
+.map-open { z-index: 1; }
+
+/* ===== Pop-up de l'accueil (js/intro.js) : deux photos séparées par une diagonale ===== */
+.intro { --d: 0%; width: min(1120px, 100vw - 4rem); height: min(620px, 100dvh - 4rem); max-width: none; max-height: none; padding: 0; overflow: hidden; border: 0; border-radius: 18px; outline: 0; background: linear-gradient(var(--accent), var(--accent)) center / 24% 100% no-repeat var(--brand); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); animation: introArrive 0.55s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity 0.2s; }
+.intro::backdrop { background: rgba(12, 24, 20, 0.72); animation: attenteEntre 0.4s; transition: opacity 0.2s; }
+.intro.se-ferme, .intro.se-ferme::backdrop { opacity: 0; }
+@keyframes introArrive { from { opacity: 0; transform: translateY(24px); } }
+.intro-choix { position: absolute; inset: 0; background: var(--brand); color: #fff; text-decoration: none; transition: clip-path 0.5s cubic-bezier(0.22, 1, 0.36, 1); } /* --d : décalage de la diagonale au survol */
+.intro-choix.est-gauche { clip-path: polygon(0 0, calc(54% + var(--d)) 0, calc(42% + var(--d)) 100%, 0 100%); }
+.intro-choix.est-droite { clip-path: polygon(calc(54% + 5px + var(--d)) 0, 100% 0, 100% 100%, calc(42% + 5px + var(--d)) 100%); }
+.intro-choix img { position: absolute; top: 0; height: 100%; object-fit: cover; }
+.est-gauche > img { left: 0; width: 60%; }
+.est-droite > img { right: 0; width: 64%; object-position: 86% 50%; }
+.intro-choix::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(16, 34, 28, 0.9) 88%); }
+.intro-choix div { position: absolute; z-index: 1; bottom: 2.6rem; left: 0; width: 42%; padding: 0 1.5rem; text-align: center; }
+.est-droite > div { left: auto; right: 4%; width: 46%; }
+.intro-choix strong { display: block; font: 600 clamp(1.5rem, 3.1vw, 2.2rem)/1.2 var(--font-serif), Georgia, serif; }
+.intro-choix span { display: inline-block; margin-top: 0.6rem; padding-bottom: 0.25rem; border-bottom: 2px solid var(--accent); font-weight: 500; }
+.intro-choix:focus-visible { outline: none; }
+.intro-choix:focus-visible strong { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+@media (hover: hover) { .intro:has(.est-gauche:hover) { --d: 4%; } .intro:has(.est-droite:hover) { --d: -4%; } }
+/* « Vous souhaitez » : début de phrase commun aux deux choix, en haut de la fenêtre, à cheval sur la diagonale */
+.intro-question { position: absolute; z-index: 2; top: 0; left: 50%; margin: 0; padding: 0.75rem 2.2rem 1rem; transform: translateX(-50%); border: 3px solid var(--accent); border-top: 0; border-radius: 0 0 18px 18px; background: var(--brand); color: #fff; font: 600 clamp(1.5rem, 3.1vw, 2.2rem)/1.2 var(--font-serif), Georgia, serif; white-space: nowrap; pointer-events: none; }
+.intro-fermer { position: absolute; z-index: 2; top: 1rem; right: 1rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--brand); color: #fff; cursor: pointer; }
+.intro-fermer:hover { background: #fff; color: var(--brand); }
+.intro-fermer:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Mobile : un choix au-dessus de l'autre, « Vous souhaitez » au milieu */
+@media (max-width: 700px) {
+  .intro { background-size: 100% 24%; width: calc(100vw - 1.5rem); height: min(640px, 100dvh - 1.5rem); }
+  .intro-choix.est-gauche { clip-path: polygon(0 0, 100% 0, 100% calc(46% + var(--d)), 0 calc(54% + var(--d))); }
+  .intro-choix.est-droite { clip-path: polygon(0 calc(54% + 5px + var(--d)), 100% calc(46% + 5px + var(--d)), 100% 100%, 0 100%); }
+  .intro-choix img { width: 100%; height: 56%; }
+  .est-droite > img { top: auto; bottom: 0; object-position: 88% 50%; }
+  .est-gauche::after { background: linear-gradient(transparent 12%, rgba(16, 34, 28, 0.88) 44%); }
+  .est-droite::after { background: linear-gradient(transparent 60%, rgba(16, 34, 28, 0.92) 90%); }
+  .intro-choix div { left: 0; right: 0; bottom: 1.6rem; width: 100%; }
+  .est-gauche > div { bottom: 61%; }
+  .intro-choix strong { font-size: 1.6rem; }
+  .intro-question { top: 50%; padding: 0.5rem 1.6rem 0.6rem; transform: translate(-50%, -50%); border-top: 3px solid var(--accent); border-radius: 18px; font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .intro, .intro::backdrop, .intro-choix, .attente, .attente-points { animation: none !important; transition: none !important; } }

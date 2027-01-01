@@ -46,7 +46,8 @@ function chargerOffrePrivee(ensuite) {
   document.head.append(script);
 }
 
-const telHref = () => "tel:" + SITE.telephone.replace(/\s/g, "");
+/** Page « Me contacter » : tous les contacts du site y mènent (aucun lien mailto: ou tel: qui ouvrirait une autre application). */
+const lienContact = (params = "") => `${ROOT}pages/contact.html${params}`;
 
 /** Préfixe vers la racine du site : "../" depuis les pages du dossier pages/, "" depuis l'accueil. */
 const ROOT = /\/pages\//.test(location.pathname) ? "../" : "";
@@ -119,9 +120,9 @@ function renderHeader() {
         <a href="${ROOT}index.html#proprietaires">Propriétaires</a>
         <a href="${ROOT}index.html#visibilite">Visibilité</a>
         <a href="${ROOT}pages/a-propos.html">À propos</a>
-        <a href="${ROOT}index.html#contact" class="btn btn-small">Contact</a>
+        <a href="${lienContact()}" class="nav-contact">Contact</a><a href="${lienContact()}" class="btn btn-small">Contact</a>
       </nav>
-      <a href="${ROOT}index.html#contact" class="btn btn-small header-contact">Contact</a>
+      <a href="${lienContact()}" class="btn btn-small header-contact">Contact</a>
     </div>`;
 
   // Menu hamburger (mobile) : ouvre / ferme le panneau des onglets.
@@ -169,8 +170,8 @@ function renderFooter() {
           <p class="footer-titre">Contact</p>
           <ul>
             <li>${icone(LIEU)}<span data-edit="site.ville">${esc(SITE.ville)}</span></li>
-            <li>${icone(TEL)}<a href="${telHref()}" data-edit="site.telephone">${esc(SITE.telephone)}</a></li>
-            <li>${icone(MAIL)}<a href="mailto:${esc(SITE.email)}" data-edit="site.email">${esc(SITE.email)}</a></li>
+            <li>${icone(TEL)}<a href="${lienContact()}" data-edit="site.telephone">${esc(SITE.telephone)}</a></li>
+            <li>${icone(MAIL)}<a href="${lienContact()}" data-edit="site.email">${esc(SITE.email)}</a></li>
           </ul>
         </div>
       </div>
@@ -548,8 +549,6 @@ function fillSiteText() {
   document.querySelectorAll("[data-site]").forEach((el) => {
     el.textContent = SITE[el.dataset.site] ?? "";
   });
-  document.querySelectorAll("[data-site-href='email']").forEach((a) => (a.href = "mailto:" + SITE.email));
-  document.querySelectorAll("[data-site-href='tel']").forEach((a) => (a.href = telHref()));
 }
 
 /**

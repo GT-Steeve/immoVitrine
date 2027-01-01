@@ -8,7 +8,7 @@
 
 const SITE = {
   ...CONTENU.site,
-  version: "v0.02.2", // affichée dans le pied de page
+  version: "v0.03.0", // affichée dans le pied de page
   // Carte de visite du pied de page (recto / verso). Fichier hors dépôt (support/ est dans le .gitignore) :
   // absent, le pied de page affiche une carte de secours construite avec les infos du site.
   carteVisite: "support/carte-logis-bail.html",

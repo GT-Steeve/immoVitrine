@@ -56,8 +56,21 @@ v0.02.1
 v0.02.2
   - accueil, section Propriétaires : bouton « Voir notre plaquette » centré sous les chiffres, sur la même ligne que les autres boutons sur ordinateur
   - aperçu du lien partagé (WhatsApp, Facebook…) : nouvelle image (remise de clés de la main à la main), textes des balises mis à jour
+v0.03.0
+  - accueil : fenêtre d'entrée « Vous souhaitez » (un hébergement / une conciergerie), à chaque arrivée ou retour sur l'accueil
+  - animation d'attente « Chargement… » avec le logo : tour complet après le choix, une suite d'icônes par parcours (hébergement, conciergerie)
+  - changement de page : l'animation reprend à l'icône suivante du parcours, puis disparaît en fondu une fois la page et ses photos chargées
+  - version de démonstration : bouton « Passer » pendant le tour complet
+  - photos et carte lentes à charger : sablier animé à leur place
+  - nouvelle page Me contacter (onglet Contact du menu) : téléphone, e-mail, WhatsApp, Instagram, adresse et horaires (fictifs), bouton « Copier » sur chaque moyen de contact
+  - « Demander les disponibilités », estimation et devis : mènent à Me contacter, avec un message prêt à compléter et à copier
+  - les liens de contact n'ouvrent plus la messagerie ni le téléphone (pied de page, fiche logement, accueil, plaquette)
+  - accueil : boutons « Voir nos hébergements » et « Voir mes disponibilités »
+  - mobile : le bouton Contact s'efface en fondu quand le menu s'ouvre (onglet Contact dans le menu)
+  - administration : page Me contacter ajoutée à l'éditeur visuel
 
 ** Next Step **
 faire un app avec réservation et paiement
 métrique, indice de fréquentation général et par période
 finalisé visite360 comme google earth
+réfléchir parcours voyageur et parcours propriétaire

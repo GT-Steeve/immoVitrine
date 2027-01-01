@@ -366,6 +366,7 @@ function pages_du_site(array $c): array
         'travaux' => ['Tous les travaux', '../pages/tous-les-travaux.html'],
         'proprietaires' => ['Propriétaires', '../pages/proprietaires.html'],
         'a-propos' => ['À propos', '../pages/a-propos.html'],
+        'contact' => ['Me contacter', '../pages/contact.html'],
         'visibilite' => ['Visibilité', '../pages/visibilite.html'],
     ];
     foreach ($c['logements'] as $l) {

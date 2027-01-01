@@ -187,7 +187,7 @@ function afficher(index, defiler = false) {
             })
             .join("")}
         </div>
-        <a class="btn btn-block" href="${ROOT}index.html#contact">Demander un devis pour améliorer mon logement</a>
+        <a class="btn btn-block" href="${lienContact("?sujet=devis")}">Demander un devis pour améliorer mon logement</a>
       </aside>
     </div>
 
