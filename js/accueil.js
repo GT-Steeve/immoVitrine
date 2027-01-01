@@ -20,6 +20,8 @@ if (proprio.chiffres?.length)
     .map((c, i) => `<div><strong data-edit="accueil.proprietaires.chiffres.${i}.valeur">${esc(c.valeur)}</strong><span data-edit="accueil.proprietaires.chiffres.${i}.texte">${esc(c.texte)}</span></div>`)
     .join("");
 
+chargerOffrePrivee(); // en local, « Voir notre plaquette » ouvre la vraie plaquette
+
 // --- Hero
 const photoAccueil = LOGEMENTS.find((l) => l.photos.length)?.photos[0];
 if (photoAccueil) document.querySelector(".hero-bg").src = asset(photoAccueil);

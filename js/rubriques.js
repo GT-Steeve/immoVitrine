@@ -69,22 +69,14 @@
       )
       .join("");
 
-  // Vraie offre (SITE.offrePrivee, dossier support/ hors dépôt) : uniquement sur cet ordinateur, jamais sur un site en ligne.
-  // Pas dans l'éditeur visuel (page dans un cadre) : on y modifie l'offre de démonstration, qui est publique.
+  // Vraie offre, en local seulement (chargerOffrePrivee, js/main.js)
   const formules = document.getElementById("formules");
-  const enLocal = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
-  if (formules && SITE.offrePrivee && enLocal && window.self === window.top) {
-    const script = document.createElement("script"); // et non fetch : marche aussi en ouvrant le fichier sans serveur
-    script.src = asset(SITE.offrePrivee);
-    script.onload = () => {
-      if (!window.OFFRE_PRIVEE) return;
-      const { rubriques = [], livret, ...textes } = window.OFFRE_PRIVEE;
+  if (formules)
+    chargerOffrePrivee(({ rubriques = [], livret, ...textes }) => {
       Object.assign(CONTENU.pages.proprietaires, textes);
       fillPageTexts();
       formules.querySelector(".formules-note").insertAdjacentHTML("afterend", rubriques
         .map((r) => `<h3 class="offre-titre">${esc(r.titre)}</h3><ul class="offre-lignes">${r.lignes
           .map((l, i) => `<li>${r.numeros ? `<span class="offre-numero">${String(i + 1).padStart(2, "0")}</span>` : ""}<div><strong>${esc(l.titre)}</strong><p class="muted">${enrichi(l.texte)}</p></div>${l.prix ? `<span class="offre-prix">${esc(l.prix)}</span>` : ""}</li>`).join("")}</ul>`).join(""));
-    };
-    document.head.append(script);
-  }
+    });
 })();

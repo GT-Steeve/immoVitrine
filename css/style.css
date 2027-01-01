@@ -215,6 +215,16 @@ body:has(.haut-de-page) .footer-bas { padding-right: 4rem; } /* le bouton ne cac
 .about-head:has(+ .section-dark) { padding-bottom: 3rem; }
 .split { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3.5rem; align-items: center; }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .sections-serrees .split { gap: 1.8rem; } }
+/* Accueil, Propriétaires : texte | chiffres, puis les boutons sur une même ligne (« Voir notre plaquette » centré sous les chiffres) */
+.split-actions { row-gap: 1.6rem; }
+.split-actions > .hero-actions { margin-top: 0; }
+.split-actions .checks { margin-bottom: 0; }
+.split-actions > .btn { justify-self: center; }
+@media (min-width: 901px) {
+  .split-actions > .stats { grid-area: 1 / 2; }
+  .split-actions > :is(.hero-actions, .btn) { grid-row: 2; align-self: start; }
+}
+@media (max-width: 900px) { .split-actions > .stats { margin-top: 1.4rem; } }
 
 /* ===== Carrousel ===== */
 .carousel-track {

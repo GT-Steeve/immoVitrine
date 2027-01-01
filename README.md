@@ -47,7 +47,7 @@ Quand une vraie photo « avant » est trouvée, le filtre de démonstration est 
 
 ### Aperçu du lien partagé (WhatsApp, Facebook, Instagram…)
 Balises `og:` / `twitter:` dans le `<head>` de `index.html` et `pages/logement.html`.
-Image d'aperçu : `img/og-image.jpg` (1200 × 630). Icônes : `img/favicon.svg`, `img/favicon-32.png`, `img/apple-touch-icon.png`.
+Image d'aperçu : `img/og-remise-cles.jpg` (1200 × 630). Icônes : `img/favicon.svg`, `img/favicon-32.png`, `img/apple-touch-icon.png`.
 Après une modification, forcer la mise à jour du cache Facebook / WhatsApp avec le [débogueur de partage](https://developers.facebook.com/tools/debug/).
 
 ### Ajouter un logement

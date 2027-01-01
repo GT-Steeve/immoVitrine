@@ -53,6 +53,9 @@ v0.02.0
   - correction : la carte de visite du pied de page n'élargit plus la page vers la droite
 v0.02.1
   - mise à jour du .gitignore : outils de travail (Claude Code, graphify) exclus du dépôt
+v0.02.2
+  - accueil, section Propriétaires : bouton « Voir notre plaquette » centré sous les chiffres, sur la même ligne que les autres boutons sur ordinateur
+  - aperçu du lien partagé (WhatsApp, Facebook…) : nouvelle image (remise de clés de la main à la main), textes des balises mis à jour
 
 ** Next Step **
 faire un app avec réservation et paiement

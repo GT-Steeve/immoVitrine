@@ -35,6 +35,17 @@ function verifierFondDuLogo(img) {
   img.complete && img.naturalWidth ? verifier() : img.addEventListener("load", verifier, { once: true });
 }
 
+// Vraie offre propriétaires (SITE.offrePrivee, dossier support/ hors dépôt) : uniquement sur cet ordinateur, jamais sur un site en ligne.
+// Pas dans l'éditeur visuel (page dans un cadre) : on y modifie l'offre de démonstration, qui est publique.
+function chargerOffrePrivee(ensuite) {
+  const enLocal = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  if (!SITE.offrePrivee || !enLocal || window.self !== window.top) return;
+  const script = document.createElement("script"); // et non fetch : marche aussi en ouvrant le fichier sans serveur
+  script.src = asset(SITE.offrePrivee);
+  script.onload = () => window.OFFRE_PRIVEE && ensuite?.(window.OFFRE_PRIVEE);
+  document.head.append(script);
+}
+
 const telHref = () => "tel:" + SITE.telephone.replace(/\s/g, "");
 
 /** Préfixe vers la racine du site : "../" depuis les pages du dossier pages/, "" depuis l'accueil. */

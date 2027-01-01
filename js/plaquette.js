@@ -1,4 +1,4 @@
-/* Plaquette à feuilleter (page Propriétaires) : bouton « Voir notre plaquette », ouverte dans une fenêtre, pages qui se tournent.
+/* Plaquette à feuilleter (accueil et page Propriétaires) : bouton « Voir notre plaquette », ouverte dans une fenêtre, pages qui se tournent.
  * Contenu public fictif, écrit ici ; noms, prix et présentation des formules, logo, coordonnées et photos viennent de content/contenu.json.
  * En local, si support/offre.js (hors dépôt) contient « livret », ce sont les images de la vraie plaquette qui s'affichent.
  * Zoom : boutons + et −, molette, deux doigts ; livret agrandi, on se déplace en maintenant le clic ou au doigt.
